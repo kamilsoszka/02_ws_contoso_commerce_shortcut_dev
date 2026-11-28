@@ -1,0 +1,1 @@
+# 02_ws_contoso_commerce_shortcut_dev

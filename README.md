@@ -33,7 +33,7 @@ The repository demonstrates the complete engineering workflow from zero-copy sho
 | Business report | 3 Power BI pages: `Executive Overview`, `Products & Margin`, `Stores & Customers` |
 | Report definition | PBIR JSON (`1280 × 720` canvas) with custom theme, `TopN` filters, and synced slicers |
 | Automation | Python, PBIR JSON, Semantic Link (`sempy`), and Microsoft Fabric REST APIs |
-| Self-documentation | Dedicated `02_nb_fabric_solution_inspector` notebook extracting workspace, model & ETL metadata |
+| Self-documentation | Dedicated `02_nb_workspace_blueprint_exporter` notebook extracting workspace, model & ETL metadata |
 | Verified business totals | `$2.30bn` Net Sales, `$2.44bn` Gross Sales, `$1.28bn` Margin (`55.89%`), `980,666` Orders, `7,384,887` Units Sold |
 
 ---
@@ -158,7 +158,7 @@ flowchart LR
     G --> H["02_rp_contoso_commerce_executive<br/>3-Page PBIR Report"]
 
     I["02_nb_report_builder<br/>PBIR + Theme JSON"] -->|Fabric REST API| H
-    J["02_nb_fabric_solution_inspector<br/>API + sempy"] -.->|Audits & Extracts| F
+    J["02_nb_workspace_blueprint_exporter<br/>API + sempy"] -.->|Audits & Extracts| F
     J -.->|Audits & Extracts| G
     J -.->|Audits & Extracts| C
     J -.->|Audits & Extracts| D
@@ -178,7 +178,7 @@ The workspace (`02_ws_contoso_commerce_shortcut_dev`) contains the following cor
 5. `02_sm_contoso_commerce.SemanticModel`
 6. `02_nb_report_builder.Notebook`
 7. `02_rp_contoso_commerce_executive.Report`
-8. `02_nb_fabric_solution_inspector.Notebook`
+8. `02_nb_workspace_blueprint_exporter.Notebook`
 
 ### Execution sequence
 
@@ -293,9 +293,9 @@ Authentication is handled natively inside the Fabric runtime via `sempy.fabric.F
 
 ---
 
-## Automated solution inspector (`02_nb_fabric_solution_inspector`)
+## Automated solution inspector (`02_nb_workspace_blueprint_exporter`)
 
-To support governance and repeatable documentation, `02_nb_fabric_solution_inspector` programmatically inspects the live workspace and extracts:
+To support governance and repeatable documentation, `02_nb_workspace_blueprint_exporter` programmatically inspects the live workspace and extracts:
 
 - all Fabric workspace items, IDs, and descriptions;
 - OneLake shortcut and Lakehouse metadata;
@@ -344,7 +344,7 @@ The following totals are reconciled across the Gold star schema, Direct Lake sem
 ├── 02_nb_silver_transformation.Notebook/
 ├── 02_nb_gold_star_schema.Notebook/
 ├── 02_nb_report_builder.Notebook/
-├── 02_nb_fabric_solution_inspector.Notebook/
+├── 02_nb_workspace_blueprint_exporter.Notebook/
 ├── 02_rp_contoso_commerce_executive.Report/
 ├── 02_sm_contoso_commerce.SemanticModel/
 ├── lh_contoso_commerce.Lakehouse/
@@ -373,7 +373,7 @@ The following totals are reconciled across the Gold star schema, Direct Lake sem
    3. `02_nb_gold_star_schema`
 5. Verify relationships and Direct Lake framing in `02_sm_contoso_commerce`.
 6. Run `02_nb_report_builder` to create or update `02_rp_contoso_commerce_executive`.
-7. Optionally run `02_nb_fabric_solution_inspector` to export a fresh metadata and code snapshot.
+7. Optionally run `02_nb_workspace_blueprint_exporter` to export a fresh metadata and code snapshot.
 
 ---
 

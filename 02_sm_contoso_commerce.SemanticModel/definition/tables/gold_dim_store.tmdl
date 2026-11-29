@@ -1,0 +1,127 @@
+table gold_dim_store
+	lineageTag: 3ec5c98f-ec35-4a17-995f-5fcf5834df00
+	sourceLineageTag: [dbo].[gold_dim_store]
+
+	column storekey
+		dataType: int64
+		formatString: 0
+		lineageTag: f944483d-0c8a-40c2-a266-30806a87435e
+		sourceLineageTag: storekey
+		summarizeBy: sum
+		sourceColumn: storekey
+
+		annotation SummarizationSetBy = Automatic
+
+	column storecode
+		dataType: string
+		lineageTag: 064574ea-c660-4543-ad1f-8cf94ef3c545
+		sourceLineageTag: storecode
+		summarizeBy: none
+		sourceColumn: storecode
+
+		annotation SummarizationSetBy = Automatic
+
+	column geoareakey
+		dataType: int64
+		formatString: 0
+		lineageTag: 17c5506a-cf0a-4a61-b956-7669feb2f08a
+		sourceLineageTag: geoareakey
+		summarizeBy: sum
+		sourceColumn: geoareakey
+
+		annotation SummarizationSetBy = Automatic
+
+	column countrycode
+		dataType: string
+		lineageTag: 70bacc99-0804-474d-baa2-ad9c9d7c32c0
+		sourceLineageTag: countrycode
+		summarizeBy: none
+		sourceColumn: countrycode
+
+		annotation SummarizationSetBy = Automatic
+
+	column countryname
+		dataType: string
+		lineageTag: 3322b116-ee00-4e57-8df1-691cad9774ff
+		sourceLineageTag: countryname
+		summarizeBy: none
+		sourceColumn: countryname
+
+		annotation SummarizationSetBy = Automatic
+
+	column state
+		dataType: string
+		lineageTag: f5df47a7-8aeb-4e57-aae3-fa365aceca91
+		sourceLineageTag: state
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = Automatic
+
+	column open_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: b4d645b3-ccb1-4f9c-8485-182607a39304
+		sourceLineageTag: open_date
+		summarizeBy: none
+		sourceColumn: open_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column close_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: ee8df58e-a3f0-454a-ad66-44b4bcd6520c
+		sourceLineageTag: close_date
+		summarizeBy: none
+		sourceColumn: close_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column description
+		dataType: string
+		lineageTag: bcf68846-205a-409d-bda3-7bf3d1537643
+		sourceLineageTag: description
+		summarizeBy: none
+		sourceColumn: description
+
+		annotation SummarizationSetBy = Automatic
+
+	column square_meters
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: a6d81e45-318e-4795-92e1-d4e271082d22
+		sourceLineageTag: square_meters
+		summarizeBy: sum
+		sourceColumn: square_meters
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column status
+		dataType: string
+		lineageTag: 937f3a6b-69fa-41c1-9b2c-23deb79d2809
+		sourceLineageTag: status
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column _gold_processed_at_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 67b1f85a-1ced-4382-99cc-e73e63c0aeaa
+		sourceLineageTag: _gold_processed_at_utc
+		summarizeBy: none
+		sourceColumn: _gold_processed_at_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gold_dim_store = entity
+		mode: directLake
+		source
+			entityName: gold_dim_store
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_contoso_commerce'
+

@@ -1,0 +1,25 @@
+relationship rel_customer_sales
+	fromColumn: gold_fact_sales.customerkey
+	toColumn: gold_dim_customer.customerkey
+
+relationship rel_product_sales
+	fromColumn: gold_fact_sales.productkey
+	toColumn: gold_dim_product.productkey
+
+relationship rel_store_sales
+	fromColumn: gold_fact_sales.storekey
+	toColumn: gold_dim_store.storekey
+
+relationship rel_currency_sales
+	fromColumn: gold_fact_sales.currency_code
+	toColumn: gold_dim_currency.currency_code
+
+relationship rel_order_date_sales
+	fromColumn: gold_fact_sales.order_date_key
+	toColumn: gold_dim_date.datekey
+
+relationship rel_delivery_date_sales
+	isActive: false
+	fromColumn: gold_fact_sales.delivery_date_key
+	toColumn: gold_dim_date.datekey
+

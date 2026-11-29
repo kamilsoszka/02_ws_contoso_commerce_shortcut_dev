@@ -1,0 +1,59 @@
+table gold_measures
+	lineageTag: aa1747ba-87f2-4af8-8228-d0945fc6e722
+	sourceLineageTag: [dbo].[gold_measures]
+
+	measure 'Gross Sales' = SUM(gold_fact_sales[gross_sales_amount])
+		formatString: $#,0.00
+		displayFolder: Sales KPIs
+		lineageTag: 104451d4-9393-4cf5-8d5d-4062ae1cc4fc
+
+	measure Margin = SUM(gold_fact_sales[margin_amount])
+		formatString: $#,0.00
+		displayFolder: Sales KPIs
+		lineageTag: fc5b46ae-2c16-4213-9b67-6bcb73baf976
+
+	measure 'Margin %' = DIVIDE([Margin], [Net Sales])
+		formatString: 0.00%
+		displayFolder: Sales KPIs
+		lineageTag: 5473387a-a57c-40a2-843a-3957ff220d52
+
+	measure 'Net Sales' = SUM(gold_fact_sales[net_sales_amount])
+		formatString: $#,0.00
+		displayFolder: Sales KPIs
+		lineageTag: b2d02d60-3a63-4f48-a432-e0d55eaacde6
+
+	measure 'Total Cost' = SUM(gold_fact_sales[cost_amount])
+		formatString: $#,0.00
+		displayFolder: Sales KPIs
+		lineageTag: 4d4a766a-b09f-4004-8364-445ce9568059
+
+	measure Orders = DISTINCTCOUNT(gold_fact_sales[orderkey])
+		formatString: #,0
+		displayFolder: Volume KPIs
+		lineageTag: 3f302b77-6773-4a95-82d4-9b2dd5f1c2aa
+
+	measure 'Units Sold' = SUM(gold_fact_sales[quantity])
+		formatString: #,0
+		displayFolder: Volume KPIs
+		lineageTag: b56e0cad-115e-489c-9e8d-b1322a8c0091
+
+	column measures_container
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7421ef04-8718-48b4-ac23-6ac834e4f0bb
+		sourceLineageTag: measures_container
+		summarizeBy: sum
+		sourceColumn: measures_container
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gold_measures = entity
+		mode: directLake
+		source
+			entityName: gold_measures
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_contoso_commerce'
+

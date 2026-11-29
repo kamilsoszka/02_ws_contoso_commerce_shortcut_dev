@@ -1,0 +1,159 @@
+table gold_dim_product
+	lineageTag: 78c05b2f-25c8-4d0c-92cd-e2c181db41ea
+	sourceLineageTag: [dbo].[gold_dim_product]
+
+	column productkey
+		dataType: int64
+		formatString: 0
+		lineageTag: ec8bfc6a-d79b-4e51-8d1c-08d64cd94773
+		sourceLineageTag: productkey
+		summarizeBy: sum
+		sourceColumn: productkey
+
+		annotation SummarizationSetBy = Automatic
+
+	column productcode
+		dataType: string
+		lineageTag: ea8a9e02-9e8e-4183-b30d-e173f8454756
+		sourceLineageTag: productcode
+		summarizeBy: none
+		sourceColumn: productcode
+
+		annotation SummarizationSetBy = Automatic
+
+	column productname
+		dataType: string
+		lineageTag: 6965eb46-e246-4e77-b852-ede3fc90fa1f
+		sourceLineageTag: productname
+		summarizeBy: none
+		sourceColumn: productname
+
+		annotation SummarizationSetBy = Automatic
+
+	column manufacturer
+		dataType: string
+		lineageTag: 59a51672-4b87-46d0-ac4e-d0f1a82d129f
+		sourceLineageTag: manufacturer
+		summarizeBy: none
+		sourceColumn: manufacturer
+
+		annotation SummarizationSetBy = Automatic
+
+	column brand
+		dataType: string
+		lineageTag: b8cd241c-4532-4ab4-a7f2-17992d0c463e
+		sourceLineageTag: brand
+		summarizeBy: none
+		sourceColumn: brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column color
+		dataType: string
+		lineageTag: b538ddb6-af61-4a06-8346-b03aa815145f
+		sourceLineageTag: color
+		summarizeBy: none
+		sourceColumn: color
+
+		annotation SummarizationSetBy = Automatic
+
+	column weightunit
+		dataType: string
+		lineageTag: 1f149e25-6d7d-4693-806c-7b00c09aa91a
+		sourceLineageTag: weightunit
+		summarizeBy: none
+		sourceColumn: weightunit
+
+		annotation SummarizationSetBy = Automatic
+
+	column weight
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 0793e416-9e62-463d-910e-45473a9cf915
+		sourceLineageTag: weight
+		summarizeBy: sum
+		sourceColumn: weight
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column cost
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 47829e75-e636-4633-80b8-1aba24c79eba
+		sourceLineageTag: cost
+		summarizeBy: sum
+		sourceColumn: cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column price
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 63f2000a-1f80-41a3-a2fd-6110cf16d95f
+		sourceLineageTag: price
+		summarizeBy: sum
+		sourceColumn: price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column categorykey
+		dataType: int64
+		formatString: 0
+		lineageTag: 54d608f9-ee9f-4ad6-8f4f-7ad1e6c34663
+		sourceLineageTag: categorykey
+		summarizeBy: sum
+		sourceColumn: categorykey
+
+		annotation SummarizationSetBy = Automatic
+
+	column categoryname
+		dataType: string
+		lineageTag: 84c1d071-7853-405b-b3e0-f73099b72c92
+		sourceLineageTag: categoryname
+		summarizeBy: none
+		sourceColumn: categoryname
+
+		annotation SummarizationSetBy = Automatic
+
+	column subcategorykey
+		dataType: int64
+		formatString: 0
+		lineageTag: 72a22639-994e-40a0-af87-e708a9fc0fe5
+		sourceLineageTag: subcategorykey
+		summarizeBy: sum
+		sourceColumn: subcategorykey
+
+		annotation SummarizationSetBy = Automatic
+
+	column subcategoryname
+		dataType: string
+		lineageTag: cccabcb2-23ed-4049-b080-27720d6c5691
+		sourceLineageTag: subcategoryname
+		summarizeBy: none
+		sourceColumn: subcategoryname
+
+		annotation SummarizationSetBy = Automatic
+
+	column _gold_processed_at_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: bc9cf47b-8f45-4933-9f97-8d3688b495d8
+		sourceLineageTag: _gold_processed_at_utc
+		summarizeBy: none
+		sourceColumn: _gold_processed_at_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gold_dim_product = entity
+		mode: directLake
+		source
+			entityName: gold_dim_product
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_contoso_commerce'
+

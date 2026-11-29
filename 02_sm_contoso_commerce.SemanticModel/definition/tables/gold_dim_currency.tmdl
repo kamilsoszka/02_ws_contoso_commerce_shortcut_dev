@@ -1,0 +1,30 @@
+table gold_dim_currency
+	lineageTag: 444827ff-937c-4e91-a506-ca1d01ddfdbc
+	sourceLineageTag: [dbo].[gold_dim_currency]
+
+	column currency_code
+		dataType: string
+		lineageTag: c668765f-4e67-4a66-accc-c281a1c9b5b1
+		sourceLineageTag: currency_code
+		summarizeBy: none
+		sourceColumn: currency_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column _gold_processed_at_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: f3a97164-d1e4-4d39-a6d7-d14999d73ee9
+		sourceLineageTag: _gold_processed_at_utc
+		summarizeBy: none
+		sourceColumn: _gold_processed_at_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gold_dim_currency = entity
+		mode: directLake
+		source
+			entityName: gold_dim_currency
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_contoso_commerce'
+

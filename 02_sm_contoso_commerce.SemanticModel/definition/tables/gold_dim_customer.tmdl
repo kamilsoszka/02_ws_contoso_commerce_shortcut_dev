@@ -1,0 +1,256 @@
+table gold_dim_customer
+	lineageTag: 8a2ae956-b606-4ec8-a903-c43b52b9d6e5
+	sourceLineageTag: [dbo].[gold_dim_customer]
+
+	column customerkey
+		dataType: int64
+		formatString: 0
+		lineageTag: 88c106ee-68ed-40b6-becb-743c663ee3e8
+		sourceLineageTag: customerkey
+		summarizeBy: sum
+		sourceColumn: customerkey
+
+		annotation SummarizationSetBy = Automatic
+
+	column geoareakey
+		dataType: int64
+		formatString: 0
+		lineageTag: 08bdb885-2ba6-428e-a36a-70a7a8ff59fd
+		sourceLineageTag: geoareakey
+		summarizeBy: sum
+		sourceColumn: geoareakey
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d77c5f5f-b6fa-4e9f-9d24-7ff3339997db
+		sourceLineageTag: start_date
+		summarizeBy: none
+		sourceColumn: start_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column end_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 181747ab-3c74-4e81-a3d6-f552ed11d50a
+		sourceLineageTag: end_date
+		summarizeBy: none
+		sourceColumn: end_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column continent
+		dataType: string
+		lineageTag: a3e218bd-7dd6-4469-969b-aaa8dd83f69e
+		sourceLineageTag: continent
+		summarizeBy: none
+		sourceColumn: continent
+
+		annotation SummarizationSetBy = Automatic
+
+	column gender
+		dataType: string
+		lineageTag: c1f8d149-53b0-455f-901b-ad2ac122ae97
+		sourceLineageTag: gender
+		summarizeBy: none
+		sourceColumn: gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column title
+		dataType: string
+		lineageTag: ab30822a-57ad-45b0-bca0-2f22514c491a
+		sourceLineageTag: title
+		summarizeBy: none
+		sourceColumn: title
+
+		annotation SummarizationSetBy = Automatic
+
+	column givenname
+		dataType: string
+		lineageTag: 26e070a4-2d7f-425a-a674-305ddf5b3b46
+		sourceLineageTag: givenname
+		summarizeBy: none
+		sourceColumn: givenname
+
+		annotation SummarizationSetBy = Automatic
+
+	column middleinitial
+		dataType: string
+		lineageTag: 2080a720-55b3-4ae9-a94a-0053d63a2244
+		sourceLineageTag: middleinitial
+		summarizeBy: none
+		sourceColumn: middleinitial
+
+		annotation SummarizationSetBy = Automatic
+
+	column surname
+		dataType: string
+		lineageTag: 4c08a761-0638-422c-8cdc-0d2863fee088
+		sourceLineageTag: surname
+		summarizeBy: none
+		sourceColumn: surname
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_name
+		dataType: string
+		lineageTag: 4cfb1956-18db-4156-ace9-aaf2725464f0
+		sourceLineageTag: customer_name
+		summarizeBy: none
+		sourceColumn: customer_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column streetaddress
+		dataType: string
+		lineageTag: a13222f4-8e94-48e8-93ee-8451582e9cc2
+		sourceLineageTag: streetaddress
+		summarizeBy: none
+		sourceColumn: streetaddress
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: 38b68216-60ef-4c82-a25c-d228163fa56f
+		sourceLineageTag: city
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column state
+		dataType: string
+		lineageTag: 3e1043af-d2a0-4c60-ae23-c4069e9568b4
+		sourceLineageTag: state
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = Automatic
+
+	column statefull
+		dataType: string
+		lineageTag: 123c9809-fd56-4674-bf7c-a7695806f56f
+		sourceLineageTag: statefull
+		summarizeBy: none
+		sourceColumn: statefull
+
+		annotation SummarizationSetBy = Automatic
+
+	column zipcode
+		dataType: string
+		lineageTag: ce3d732b-7513-41d5-bd65-2612b6405cd4
+		sourceLineageTag: zipcode
+		summarizeBy: none
+		sourceColumn: zipcode
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		dataType: string
+		lineageTag: 829a2c93-91ea-4f9e-9497-aa9c49a5f235
+		sourceLineageTag: country
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column countryfull
+		dataType: string
+		lineageTag: b63e6af7-f579-421a-a3bb-007f211ecb33
+		sourceLineageTag: countryfull
+		summarizeBy: none
+		sourceColumn: countryfull
+
+		annotation SummarizationSetBy = Automatic
+
+	column birth_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 4950f1e6-ca84-4e18-be3e-4fceafe3155e
+		sourceLineageTag: birth_date
+		summarizeBy: none
+		sourceColumn: birth_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column age
+		dataType: int64
+		formatString: 0
+		lineageTag: 95304c2a-41c7-4ed4-83cf-89ba68fcdd78
+		sourceLineageTag: age
+		summarizeBy: sum
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column occupation
+		dataType: string
+		lineageTag: acbed0a5-56c8-42e2-99e7-bc02be9ee92d
+		sourceLineageTag: occupation
+		summarizeBy: none
+		sourceColumn: occupation
+
+		annotation SummarizationSetBy = Automatic
+
+	column company
+		dataType: string
+		lineageTag: 3541a293-5375-456d-bf8a-6b6680e9a240
+		sourceLineageTag: company
+		summarizeBy: none
+		sourceColumn: company
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle
+		dataType: string
+		lineageTag: 012927d4-822d-4c7f-8815-becbc032e0b5
+		sourceLineageTag: vehicle
+		summarizeBy: none
+		sourceColumn: vehicle
+
+		annotation SummarizationSetBy = Automatic
+
+	column latitude
+		dataType: double
+		lineageTag: d52000e6-078d-4543-8bd8-f9f6ac1e6135
+		sourceLineageTag: latitude
+		summarizeBy: sum
+		sourceColumn: latitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column longitude
+		dataType: double
+		lineageTag: 18496be2-73fb-4382-8b0e-f12bb8c860c8
+		sourceLineageTag: longitude
+		summarizeBy: sum
+		sourceColumn: longitude
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column _gold_processed_at_utc
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 7ef51b56-4b79-47a7-89af-4d45edabc47a
+		sourceLineageTag: _gold_processed_at_utc
+		summarizeBy: none
+		sourceColumn: _gold_processed_at_utc
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gold_dim_customer = entity
+		mode: directLake
+		source
+			entityName: gold_dim_customer
+			schemaName: dbo
+			expressionSource: 'DirectLake - lh_contoso_commerce'
+

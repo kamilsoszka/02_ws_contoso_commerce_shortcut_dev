@@ -1,0 +1,14 @@
+[
+  {
+    "name": "contoso-clean-source",
+    "path": "/Files",
+    "target": {
+      "type": "OneDriveSharePoint",
+      "oneDriveSharePoint": {
+        "connectionId": "7add6bf8-e5fb-4ae2-8500-a56e5f9e90cf",
+        "location": "https://ksoszka-my.sharepoint.com",
+        "subpath": "/personal/kamil_soszka_ksoszka_onmicrosoft_com/Documents/contoso-clean-source"
+      }
+    }
+  }
+]

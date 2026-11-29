@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "02_rp_contoso_commerce_executive",
+    "description": "Modern 3-page Executive Analytics Report generated via Fabric Notebook (PBIR)."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "efe3f06b-ae94-995e-4c60-c81aace3a240"
+  }
+}

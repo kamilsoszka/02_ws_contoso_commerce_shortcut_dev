@@ -1766,7 +1766,7 @@ else:
         }
     }
     resp = client.post(
-        f"v1/workspaces/{ws_id}/reports/{report_id}/updateDefinition?updateMetadata=True",
+        f"v1/workspaces/{ws_id}/reports/{report_id}/updateDefinition",
         json=payload,
     )
     wait_for_lro(client, resp)

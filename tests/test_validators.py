@@ -205,6 +205,8 @@ def test_validate_notebooks_hygiene_positive_and_negative(tmp_path: Path):
     )
     errors = validate_notebooks_hygiene(tmp_path)
     assert len(errors) == 3
+
+
 def test_validate_tmdl_model_catches_shallow_multiline_dax(tmp_path: Path):
     model_dir = tmp_path / "model.SemanticModel"
     _write_minimal_valid_tmdl(model_dir)

@@ -13,12 +13,14 @@ End-to-end Microsoft Fabric analytics project that ingests 10 years of Contoso r
 
 ## Business Insights (2016–2025)
 
+*Insights below summarize the synthetic Contoso sample dataset (`2016–2025`) in the live Direct Lake report.*
+
 ![Executive Overview](docs/images/page-1-executive-overview.png)
 
 - **Online channel leads revenue:** Online sales generate `$0.90bn` (~39% of `$2.30bn` total Net Sales), ahead of the largest physical market, the United States (`$0.72bn`, ~31%), followed by the UK (`$0.16bn`), Germany (`$0.15bn`), and Canada (`$0.15bn`).
-- **Computers dominate category mix:** The Computers category accounts for `$0.98bn` (~43% of Net Sales) and `$0.55bn` in gross margin—more than double Cell phones (`$0.38bn`)—with Adventure Works leading all brands (`$0.50bn`).
+- **Computers dominate category mix:** Computers account for `$0.98bn` Net Sales (~43% of total, `$0.55bn` gross margin)—about 2.6× Cell phones (`$0.38bn`)—with Adventure Works leading all brands (`$0.50bn`).
 - **Stable margin through revenue cycle:** Annual revenue grew from `$0.06bn` (2016) to a 2023 peak (`$0.45bn`) before moderating in 2024 (`$0.33bn`) and 2025 (`$0.30bn`), while Gross Margin % held steady between `55.7%` and `56.1%` (`55.89%` overall).
-- **Order rhythm and fulfillment:** Revenue peaks on Saturdays (`$0.53bn`) vs. Sundays (`$0.06bn`), USD represents `50.79%` of orders (`980.67K` total, `$2.34K` AOV, `7.38M` units), and average order-to-delivery time is `1.35 days`.
+- **Order rhythm and fulfillment:** In this synthetic dataset, Saturday volume (`$0.53bn`) is ~9× Sunday (`$0.06bn`); USD represents `50.79%` of orders (`980.67K` total, `$2.34K` AOV, `7.38M` units), and average order-to-delivery time is `1.35 days`.
 
 ---
 
@@ -46,14 +48,14 @@ flowchart LR
 | `02_nb_bronze_ingestion` | Shortcut CSV ingestion + column collision check | 8 `bronze_*` tables |
 | `02_nb_silver_transformation` | ANSI-safe `try_cast`/`try_to_date` + quarantine | 8 `silver_*` tables, `0` rows in `dq_quarantine` |
 | `02_nb_gold_star_schema` | Deterministic dedup + pre-write grain check | 7 `gold_*` tables (`2,349,091` fact rows) |
-| `02_nb_report_builder` | Automated PBIR deployment via `FabricRestClient` | 3-page report (`22` total runs in `etl_run_log`) |
+| `02_nb_report_builder` | Automated PBIR deployment via `FabricRestClient` | 3-page Power BI PBIR report |
 | `02_nb_workspace_blueprint_exporter` | *Diagnostic utility (not an ETL step)* | Audits workspace items, Delta counts & Direct Lake |
 
 ---
 
 ## Data Quality & Currency Handling
 
-- **ANSI-safe typing & quarantine:** `src/contoso_analytics/transforms.py` validates column name normalization collisions, casts dates and numbers via `try_to_date` / `try_cast` (Spark 3.5 & 4.x safe), routes invalid records to `dbo.dq_quarantine`, and enforces `(orderkey, linenumber)` uniqueness via `require_unique_key` before writing `gold_fact_sales`.
+- **ANSI-safe typing & quarantine:** `src/contoso_analytics/transforms.py` validates column name normalization collisions, casts dates and numbers via `try_to_date` / `try_cast` (Spark 3.5 & 4.x safe), routes invalid records to `dbo.dq_quarantine`, and enforces `(orderkey, linenumber)` uniqueness via `require_unique_key` before writing `gold_fact_sales`, while `dbo.etl_run_log` records UTC run telemetry across Bronze, Silver, and Gold (`22` logged runs).
 - **Currency normalization:** Although `sales.csv` includes `currency_code` (`USD`, `EUR`, `CAD`, `GBP`, `AUD`) and `exchange_rate`, Spark SQL checks on `gold_fact_sales` show that `unit_price`, `net_price`, and `unit_cost` are already normalized to USD (`AVG(unit_price)` is `$321–$343` per currency, matching fixed multipliers of catalog `price`). Summing revenue and margin in USD across currencies is therefore consistent.
 
 ---

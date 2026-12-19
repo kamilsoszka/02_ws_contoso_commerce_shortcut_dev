@@ -3,10 +3,10 @@
   "name": "dnt_5037c36119b0",
   "position": {
     "x": 408,
-    "y": 456,
+    "y": 460,
     "z": 10,
     "width": 336,
-    "height": 250,
+    "height": 252,
     "tabOrder": 301
   },
   "visual": {
@@ -92,7 +92,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "8.5D"
+                  "Value": "8D"
                 }
               }
             }
@@ -119,7 +119,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "8.5D"
+                  "Value": "8D"
                 }
               }
             }
@@ -168,7 +168,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "8.5D"
                 }
               }
             },

@@ -3,10 +3,10 @@
   "name": "tbl_d3bff9fea8e9",
   "position": {
     "x": 756,
-    "y": 456,
+    "y": 460,
     "z": 10,
     "width": 508,
-    "height": 250,
+    "height": 252,
     "tabOrder": 302
   },
   "visual": {
@@ -150,7 +150,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "8.5D"
                 }
               }
             },

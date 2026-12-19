@@ -3,10 +3,10 @@
   "name": "kpi_8ba49b2a7daf",
   "position": {
     "x": 16,
-    "y": 120,
+    "y": 122,
     "z": 20,
     "width": 1248,
-    "height": 88,
+    "height": 84,
     "tabOrder": 100
   },
   "visual": {
@@ -111,7 +111,7 @@
             "cellPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "10L"
+                  "Value": "8L"
                 }
               }
             }

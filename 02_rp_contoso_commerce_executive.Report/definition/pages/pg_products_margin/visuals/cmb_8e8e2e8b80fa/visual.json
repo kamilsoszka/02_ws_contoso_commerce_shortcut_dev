@@ -3,10 +3,10 @@
   "name": "cmb_8e8e2e8b80fa",
   "position": {
     "x": 646,
-    "y": 216,
+    "y": 212,
     "z": 10,
     "width": 618,
-    "height": 230,
+    "height": 242,
     "tabOrder": 201
   },
   "visual": {
@@ -259,7 +259,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "8.5D"
                 }
               }
             },

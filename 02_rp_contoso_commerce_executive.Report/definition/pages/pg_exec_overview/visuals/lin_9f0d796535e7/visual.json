@@ -3,10 +3,10 @@
   "name": "lin_9f0d796535e7",
   "position": {
     "x": 790,
-    "y": 456,
+    "y": 460,
     "z": 10,
     "width": 474,
-    "height": 250,
+    "height": 252,
     "tabOrder": 302
   },
   "visual": {
@@ -199,7 +199,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "8.5D"
                 }
               }
             },

@@ -6,7 +6,18 @@
 # META   "kernel_info": {
 # META     "name": "synapse_pyspark"
 # META   },
-# META   "dependencies": {}
+# META   "dependencies": {
+# META     "lakehouse": {
+# META       "default_lakehouse": "1b8cfaa0-9a53-45f8-9c1c-dd0aa4a7c09d",
+# META       "default_lakehouse_name": "lh_contoso_commerce",
+# META       "default_lakehouse_workspace_id": "71d36168-3a0c-4516-b47f-e0f1a71660bc",
+# META       "known_lakehouses": [
+# META         {
+# META           "id": "1b8cfaa0-9a53-45f8-9c1c-dd0aa4a7c09d"
+# META         }
+# META       ]
+# META     }
+# META   }
 # META }
 
 # CELL ********************
@@ -23,6 +34,7 @@ TARGET_NOTEBOOKS = [
     "02_nb_bronze_ingestion",
     "02_nb_silver_transformation",
     "02_nb_gold_star_schema",
+    "02_nb_report_builder",
 ]
 
 client = fabric.FabricRestClient()
@@ -63,38 +75,24 @@ for it in sorted(items, key=lambda x: (x.get("type", ""), x.get("displayName", "
     print(f"- [{it['type']}] {it['displayName']} (id={it['id']})")
 
 print("\n" + "=" * 80)
-print("2. ONELAKE SHORTCUTS & LAKEHOUSE TABLES (SPARK SQL)")
+print("2. ONELAKE SHORTCUT FILES & LAKEHOUSE DELTA TABLES")
 print("=" * 80)
-lh_item = next(
-    (i for i in items if i["displayName"] == LAKEHOUSE_NAME and i["type"] == "Lakehouse"),
-    None,
-)
-if lh_item:
-    lh_id = lh_item["id"]
-    try:
-        shortcuts = (
-            client.get(f"v1/workspaces/{ws_id}/items/{lh_id}/shortcuts")
-            .json()
-            .get("value", [])
-        )
-        print(f"Shortcuts ({len(shortcuts)}):")
-        for sc in shortcuts:
-            target_keys = list(sc.get("target", {}).keys())
-            print(
-                f"  - path={sc.get('path')}, name={sc.get('name')}, "
-                f"target_types={target_keys}"
-            )
-    except Exception as exc:
-        print(f"Shortcut API query skipped ({exc})")
+try:
+    files = notebookutils.fs.ls("Files/contoso-clean-source")
+    print(f"OneLake Shortcut Files/contoso-clean-source ({len(files)} file(s)):")
+    for f in sorted(files, key=lambda x: x.name):
+        print(f"  - {f.name}: {f.size:,} bytes")
+except Exception as exc:
+    print(f"Shortcut file listing skipped ({exc})")
 
 try:
     spark_tables = [t.name for t in spark.catalog.listTables()]
-    print(f"Lakehouse Delta Tables ({len(spark_tables)}):")
+    print(f"\nLakehouse Delta Tables ({len(spark_tables)}):")
     for tname in sorted(spark_tables):
         df = spark.table(tname)
         print(f"  - {tname}: {df.count():,} rows, {len(df.columns)} columns")
 except Exception as exc:
-    print(f"Spark Lakehouse unavailable (attach default Lakehouse to inspect tables): {exc}")
+    print(f"Spark Lakehouse unavailable: {exc}")
 
 print("\n" + "=" * 80)
 print("3. SEMANTIC MODEL (DIRECT LAKE & RELATIONSHIPS)")
@@ -115,7 +113,7 @@ except Exception as exc:
     print(f"Failed to list relationships: {exc}")
 
 print("\n" + "=" * 80)
-print("4. ETL NOTEBOOK DEFINITIONS SUMMARY")
+print("4. NOTEBOOK DEFINITIONS SUMMARY")
 print("=" * 80)
 for nb_name in TARGET_NOTEBOOKS:
     nb_item = next(

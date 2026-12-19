@@ -246,7 +246,7 @@ def title_vc(text: str, subtitle: str | None = None) -> dict:
                 "properties": {
                     "show": lit("true"),
                     "text": lit(f"'{subtitle}'"),
-                    "fontSize": lit("9D"),
+                    "fontSize": lit("8.5D"),
                     "fontColor": solid_color("#64748B"),
                 }
             }
@@ -260,7 +260,7 @@ def make_header_banner(page_id: str, title: str, subtitle: str) -> dict:
         x=0,
         y=0,
         w=1280,
-        h=56,
+        h=52,
         z=0,
         tab_order=0,
         visual_type="textbox",
@@ -320,7 +320,7 @@ def make_page_navigator(page_id: str) -> dict:
     return make_visual_shell(
         name=uid("nav", f"{page_id}_nav"),
         x=630,
-        y=10,
+        y=8,
         w=486,
         h=36,
         z=100,
@@ -340,7 +340,7 @@ def make_reset_button(page_id: str) -> dict:
     return make_visual_shell(
         name=uid("rst", f"{page_id}_rst"),
         x=1128,
-        y=11,
+        y=9,
         w=136,
         h=34,
         z=100,
@@ -403,7 +403,7 @@ def make_dropdown_slicer(
                         "show": lit("true"),
                         "text": lit(f"'{label}'"),
                         "fontColor": solid_color("#475569"),
-                        "fontSize": lit("9D"),
+                        "fontSize": lit("8.5D"),
                         "fontFamily": lit("'Segoe UI Semibold'"),
                     }
                 }
@@ -425,10 +425,31 @@ def make_dropdown_slicer(
 
 
 def make_kpi_strip(
-    page_id: str, measures: list[str], y: int = 120, h: int = 88, tab_order: int = 100
+    page_id: str, measures: list[str], y: int = 122, h: int = 84, tab_order: int = 100
 ) -> dict:
     assert len(measures) <= 5, "Maximum 5 KPI cards fit cleanly in a single row."
     projections = [meas_ref("gold_measures", m) for m in measures]
+    objects: dict = {
+        "layout": [
+            {
+                "properties": {
+                    "orientation": lit("0L"),
+                    "maxTiles": lit(f"{len(measures)}L"),
+                    "cellPadding": lit("8L"),
+                }
+            }
+        ]
+    }
+    if "Units Sold" in measures:
+        objects["value"] = [
+            {
+                "selector": {"metadata": "gold_measures.Units Sold"},
+                "properties": {
+                    "labelDisplayUnits": lit("1000000D"),
+                    "labelPrecision": lit("2L"),
+                },
+            }
+        ]
     return make_visual_shell(
         name=uid("kpi", f"{page_id}_kpi"),
         x=16,
@@ -439,17 +460,7 @@ def make_kpi_strip(
         tab_order=tab_order,
         visual_type="cardVisual",
         query_state={"Data": {"projections": projections}},
-        objects={
-            "layout": [
-                {
-                    "properties": {
-                        "orientation": lit("0L"),
-                        "maxTiles": lit(f"{len(measures)}L"),
-                        "cellPadding": lit("10L"),
-                    }
-                }
-            ]
-        },
+        objects=objects,
         vc_objects={
             "background": [{"properties": {"show": lit("false")}}],
             "border": [{"properties": {"show": lit("false")}}],
@@ -602,9 +613,11 @@ def make_bar_or_col_chart(
         if top_n
         else None
     )
-    cat_axis_props = {"showAxisTitle": lit("false"), "fontSize": lit("8.5D")}
+    cat_axis_props = {"showAxisTitle": lit("false"), "fontSize": lit("8D")}
     if visual_type == "clusteredBarChart":
         cat_axis_props["maxMarginFactor"] = lit("42L")
+        cat_axis_props["preferredCategoryWidth"] = lit("20D")
+        cat_axis_props["innerPadding"] = lit("12L")
     return make_visual_shell(
         name=uid("crt", f"{page_id}_{cat_prop}_{tab_order}"),
         x=x,
@@ -771,7 +784,7 @@ def make_donut_chart(
                     "properties": {
                         "show": lit("true"),
                         "position": lit("'Right'"),
-                        "fontSize": lit("8.5D"),
+                        "fontSize": lit("8D"),
                     }
                 }
             ],
@@ -780,7 +793,7 @@ def make_donut_chart(
                     "properties": {
                         "show": lit("true"),
                         "labelStyle": lit("'Percent of total'"),
-                        "fontSize": lit("8.5D"),
+                        "fontSize": lit("8D"),
                     }
                 }
             ],
@@ -865,9 +878,9 @@ theme_json = {
     "neutral": "#F59E0B",
     "bad": "#EF4444",
     "textClasses": {
-        "callout": {"fontSize": 18, "fontFace": "Segoe UI Semibold", "color": "#0F172A"},
+        "callout": {"fontSize": 17, "fontFace": "Segoe UI Semibold", "color": "#0F172A"},
         "title": {"fontSize": 10.5, "fontFace": "Segoe UI Semibold", "color": "#0F172A"},
-        "header": {"fontSize": 9.5, "fontFace": "Segoe UI Semibold", "color": "#334155"},
+        "header": {"fontSize": 9, "fontFace": "Segoe UI Semibold", "color": "#334155"},
         "label": {"fontSize": 8.5, "fontFace": "Segoe UI", "color": "#475569"},
     },
     "visualStyles": {
@@ -906,20 +919,20 @@ theme_json = {
                 "categoryAxis": [
                     {
                         "labelColor": {"solid": {"color": "#475569"}},
-                        "fontSize": 8.5,
+                        "fontSize": 8,
                         "gridlineShow": False,
                     }
                 ],
                 "valueAxis": [
                     {
                         "labelColor": {"solid": {"color": "#64748B"}},
-                        "fontSize": 8.5,
+                        "fontSize": 8,
                         "gridlineShow": True,
                         "gridlineColor": {"solid": {"color": "#E2E8F0"}},
                         "gridlineStyle": "dotted",
                     }
                 ],
-                "legend": [{"labelColor": {"solid": {"color": "#475569"}}, "fontSize": 8.5}],
+                "legend": [{"labelColor": {"solid": {"color": "#475569"}}, "fontSize": 8}],
                 "labels": [{"color": {"solid": {"color": "#334155"}}, "fontSize": 8}],
             }
         },
@@ -992,7 +1005,7 @@ theme_json = {
                         "gridVertical": False,
                         "gridHorizontal": True,
                         "gridHorizontalColor": {"solid": {"color": "#F1F5F9"}},
-                        "rowPadding": 4,
+                        "rowPadding": 2,
                         "outlineColor": {"solid": {"color": "#E2E8F0"}},
                     }
                 ],
@@ -1001,7 +1014,7 @@ theme_json = {
                         "fontColor": {"solid": {"color": "#FFFFFF"}},
                         "backColor": {"solid": {"color": "#1E293B"}},
                         "fontFamily": "Segoe UI Semibold",
-                        "fontSize": 8.5,
+                        "fontSize": 8,
                     }
                 ],
                 "values": [
@@ -1010,7 +1023,7 @@ theme_json = {
                         "backColorPrimary": {"solid": {"color": "#FFFFFF"}},
                         "fontColorSecondary": {"solid": {"color": "#0F172A"}},
                         "backColorSecondary": {"solid": {"color": "#F8FAFC"}},
-                        "fontSize": 8.5,
+                        "fontSize": 8,
                     }
                 ],
                 "total": [
@@ -1018,7 +1031,7 @@ theme_json = {
                         "fontColor": {"solid": {"color": "#0F172A"}},
                         "backColor": {"solid": {"color": "#EFF6FF"}},
                         "fontFamily": "Segoe UI Semibold",
-                        "fontSize": 8.5,
+                        "fontSize": 8,
                     }
                 ],
             }
@@ -1146,7 +1159,7 @@ theme_json = {
 
 
 # ==============================================================================
-# 4. 3-PAGE REPORT SPECIFICATION (NO SCROLLBARS, NO OVERLAPS, CLEAN LABELS)
+# 4. 3-PAGE REPORT SPECIFICATION (UNCLIPPED SLICERS, 5/5 BARS, NO SCROLLBARS)
 # ==============================================================================
 p1_id = "pg_exec_overview"
 p2_id = "pg_products_margin"
@@ -1165,17 +1178,17 @@ pages_spec = [
             make_page_navigator(p1_id),
             make_reset_button(p1_id),
             make_dropdown_slicer(
-                p1_id, 16, 62, 240, 52, 30, "gold_dim_date", "year", "Year", "sync_year"
+                p1_id, 16, 58, 240, 58, 30, "gold_dim_date", "year", "Year", "sync_year"
             ),
             make_dropdown_slicer(
-                p1_id, 268, 62, 240, 52, 31, "gold_dim_date", "quarter", "Quarter", "sync_quarter"
+                p1_id, 268, 58, 240, 58, 31, "gold_dim_date", "quarter", "Quarter", "sync_quarter"
             ),
             make_dropdown_slicer(
                 p1_id,
                 520,
-                62,
+                58,
                 240,
-                52,
+                58,
                 32,
                 "gold_dim_product",
                 "categoryname",
@@ -1185,9 +1198,9 @@ pages_spec = [
             make_dropdown_slicer(
                 p1_id,
                 772,
-                62,
+                58,
                 240,
-                52,
+                58,
                 33,
                 "gold_dim_store",
                 "countryname",
@@ -1197,9 +1210,9 @@ pages_spec = [
             make_dropdown_slicer(
                 p1_id,
                 1024,
-                62,
+                58,
                 240,
-                52,
+                58,
                 34,
                 "gold_dim_currency",
                 "currency_code",
@@ -1212,9 +1225,9 @@ pages_spec = [
             make_combo_chart(
                 p1_id,
                 16,
-                216,
+                212,
                 696,
-                230,
+                242,
                 200,
                 "Annual Net Sales & Margin % Trend",
                 "Yearly revenue scale vs margin rate (2016–2025)",
@@ -1232,9 +1245,9 @@ pages_spec = [
                 p1_id,
                 "clusteredBarChart",
                 724,
-                216,
+                212,
                 540,
-                230,
+                242,
                 201,
                 "Top 5 Categories: Net Sales & Margin",
                 "Highest-revenue product categories",
@@ -1253,9 +1266,9 @@ pages_spec = [
                 p1_id,
                 "clusteredBarChart",
                 16,
-                456,
+                460,
                 410,
-                250,
+                252,
                 300,
                 "Top 5 Markets by Net Sales",
                 "Leading store countries & online channel",
@@ -1273,9 +1286,9 @@ pages_spec = [
             make_donut_chart(
                 p1_id,
                 438,
-                456,
+                460,
                 340,
-                250,
+                252,
                 301,
                 "Orders Share by Currency",
                 "Transaction currency distribution",
@@ -1288,9 +1301,9 @@ pages_spec = [
             make_line_chart(
                 p1_id,
                 790,
-                456,
+                460,
                 474,
-                250,
+                252,
                 302,
                 "Monthly Seasonality (Top 5 Years)",
                 "Net Sales curve across Jan–Dec",
@@ -1317,14 +1330,14 @@ pages_spec = [
             make_page_navigator(p2_id),
             make_reset_button(p2_id),
             make_dropdown_slicer(
-                p2_id, 16, 62, 240, 52, 30, "gold_dim_date", "year", "Year", "sync_year"
+                p2_id, 16, 58, 240, 58, 30, "gold_dim_date", "year", "Year", "sync_year"
             ),
             make_dropdown_slicer(
                 p2_id,
                 268,
-                62,
+                58,
                 240,
-                52,
+                58,
                 31,
                 "gold_dim_product",
                 "categoryname",
@@ -1334,9 +1347,9 @@ pages_spec = [
             make_dropdown_slicer(
                 p2_id,
                 520,
-                62,
+                58,
                 240,
-                52,
+                58,
                 32,
                 "gold_dim_product",
                 "brand",
@@ -1346,9 +1359,9 @@ pages_spec = [
             make_dropdown_slicer(
                 p2_id,
                 772,
-                62,
+                58,
                 240,
-                52,
+                58,
                 33,
                 "gold_dim_product",
                 "manufacturer",
@@ -1356,7 +1369,7 @@ pages_spec = [
                 None,
             ),
             make_dropdown_slicer(
-                p2_id, 1024, 62, 240, 52, 34, "gold_dim_product", "color", "Color", None
+                p2_id, 1024, 58, 240, 58, 34, "gold_dim_product", "color", "Color", None
             ),
             make_kpi_strip(
                 p2_id, ["Gross Sales", "Net Sales", "Total Cost", "Margin", "Margin %"]
@@ -1365,9 +1378,9 @@ pages_spec = [
                 p2_id,
                 "clusteredBarChart",
                 16,
-                216,
+                212,
                 618,
-                230,
+                242,
                 200,
                 "Top 5 Brands by Net Sales & Margin",
                 "Leading brand profitability comparison",
@@ -1385,9 +1398,9 @@ pages_spec = [
             make_combo_chart(
                 p2_id,
                 646,
-                216,
+                212,
                 618,
-                230,
+                242,
                 201,
                 "Top 8 Subcategories: Net Sales vs Margin %",
                 "High-volume vs high-margin subcategories",
@@ -1406,9 +1419,9 @@ pages_spec = [
             make_donut_chart(
                 p2_id,
                 16,
-                456,
-                450,
-                250,
+                460,
+                496,
+                252,
                 300,
                 "Top 5 Categories by Units Sold",
                 "Volume contribution of top categories",
@@ -1420,10 +1433,10 @@ pages_spec = [
             ),
             make_table(
                 p2_id,
-                478,
-                456,
-                786,
-                250,
+                524,
+                460,
+                740,
+                252,
                 301,
                 "Top 5 Products Leaderboard",
                 "Best-selling SKUs with full margin breakdown",
@@ -1449,14 +1462,14 @@ pages_spec = [
             make_page_navigator(p3_id),
             make_reset_button(p3_id),
             make_dropdown_slicer(
-                p3_id, 16, 62, 240, 52, 30, "gold_dim_date", "year", "Year", "sync_year"
+                p3_id, 16, 58, 240, 58, 30, "gold_dim_date", "year", "Year", "sync_year"
             ),
             make_dropdown_slicer(
                 p3_id,
                 268,
-                62,
+                58,
                 240,
-                52,
+                58,
                 31,
                 "gold_dim_store",
                 "countryname",
@@ -1464,14 +1477,14 @@ pages_spec = [
                 "sync_country",
             ),
             make_dropdown_slicer(
-                p3_id, 520, 62, 240, 52, 32, "gold_dim_store", "status", "Store Status", None
+                p3_id, 520, 58, 240, 58, 32, "gold_dim_store", "status", "Store Status", None
             ),
             make_dropdown_slicer(
                 p3_id,
                 772,
-                62,
+                58,
                 240,
-                52,
+                58,
                 33,
                 "gold_dim_customer",
                 "continent",
@@ -1479,7 +1492,7 @@ pages_spec = [
                 None,
             ),
             make_dropdown_slicer(
-                p3_id, 1024, 62, 240, 52, 34, "gold_dim_customer", "gender", "Gender", None
+                p3_id, 1024, 58, 240, 58, 34, "gold_dim_customer", "gender", "Gender", None
             ),
             make_kpi_strip(
                 p3_id,
@@ -1489,9 +1502,9 @@ pages_spec = [
                 p3_id,
                 "clusteredBarChart",
                 16,
-                216,
+                212,
                 618,
-                230,
+                242,
                 200,
                 "Top 5 Stores by Net Sales & Margin",
                 "Highest-performing store locations",
@@ -1510,9 +1523,9 @@ pages_spec = [
                 p3_id,
                 "clusteredColumnChart",
                 646,
-                216,
+                212,
                 618,
-                230,
+                242,
                 201,
                 "Net Sales by Day of Week",
                 "Weekly shopping rhythm across all 7 days",
@@ -1529,9 +1542,9 @@ pages_spec = [
                 p3_id,
                 "clusteredBarChart",
                 16,
-                456,
+                460,
                 380,
-                250,
+                252,
                 300,
                 "Top 5 Customer Occupations",
                 "Highest-spending occupation segments",
@@ -1549,9 +1562,9 @@ pages_spec = [
             make_donut_chart(
                 p3_id,
                 408,
-                456,
+                460,
                 336,
-                250,
+                252,
                 301,
                 "Orders by Customer Continent",
                 "Regional demand distribution",
@@ -1564,9 +1577,9 @@ pages_spec = [
             make_table(
                 p3_id,
                 756,
-                456,
+                460,
                 508,
-                250,
+                252,
                 302,
                 "Top 5 Customers Leaderboard",
                 "Highest-value customers by Net Sales",
@@ -1704,6 +1717,8 @@ def build_pbir_files(model_id: str) -> dict[str, dict]:
             vid = vis["name"]
             files[f"definition/pages/{pid}/visuals/{vid}/visual.json"] = vis
     return files
+
+
 # ==============================================================================
 # 5. DEPLOY TO FABRIC (CREATE OR UPDATE + LRO POLLING)
 # ==============================================================================

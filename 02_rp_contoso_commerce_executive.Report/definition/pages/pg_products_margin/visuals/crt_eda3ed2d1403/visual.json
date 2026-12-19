@@ -3,10 +3,10 @@
   "name": "crt_eda3ed2d1403",
   "position": {
     "x": 16,
-    "y": 216,
+    "y": 212,
     "z": 10,
     "width": 618,
-    "height": 230,
+    "height": 242,
     "tabOrder": 200
   },
   "visual": {
@@ -119,7 +119,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "8.5D"
+                  "Value": "8D"
                 }
               }
             },
@@ -127,6 +127,20 @@
               "expr": {
                 "Literal": {
                   "Value": "42L"
+                }
+              }
+            },
+            "preferredCategoryWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "20D"
+                }
+              }
+            },
+            "innerPadding": {
+              "expr": {
+                "Literal": {
+                  "Value": "12L"
                 }
               }
             }
@@ -208,7 +222,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "8.5D"
                 }
               }
             },

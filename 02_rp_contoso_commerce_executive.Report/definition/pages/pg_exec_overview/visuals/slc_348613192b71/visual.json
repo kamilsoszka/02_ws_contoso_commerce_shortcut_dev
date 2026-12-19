@@ -3,10 +3,10 @@
   "name": "slc_348613192b71",
   "position": {
     "x": 772,
-    "y": 62,
+    "y": 58,
     "z": 50,
     "width": 240,
-    "height": 52,
+    "height": 58,
     "tabOrder": 33
   },
   "visual": {
@@ -81,7 +81,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9D"
+                  "Value": "8.5D"
                 }
               }
             },

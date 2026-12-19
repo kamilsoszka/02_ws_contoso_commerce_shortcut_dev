@@ -18,7 +18,7 @@
   "bad": "#EF4444",
   "textClasses": {
     "callout": {
-      "fontSize": 18,
+      "fontSize": 17,
       "fontFace": "Segoe UI Semibold",
       "color": "#0F172A"
     },
@@ -28,7 +28,7 @@
       "color": "#0F172A"
     },
     "header": {
-      "fontSize": 9.5,
+      "fontSize": 9,
       "fontFace": "Segoe UI Semibold",
       "color": "#334155"
     },
@@ -116,7 +116,7 @@
                 "color": "#475569"
               }
             },
-            "fontSize": 8.5,
+            "fontSize": 8,
             "gridlineShow": false
           }
         ],
@@ -127,7 +127,7 @@
                 "color": "#64748B"
               }
             },
-            "fontSize": 8.5,
+            "fontSize": 8,
             "gridlineShow": true,
             "gridlineColor": {
               "solid": {
@@ -144,7 +144,7 @@
                 "color": "#475569"
               }
             },
-            "fontSize": 8.5
+            "fontSize": 8
           }
         ],
         "labels": [
@@ -265,7 +265,7 @@
                 "color": "#F1F5F9"
               }
             },
-            "rowPadding": 4,
+            "rowPadding": 2,
             "outlineColor": {
               "solid": {
                 "color": "#E2E8F0"
@@ -286,7 +286,7 @@
               }
             },
             "fontFamily": "Segoe UI Semibold",
-            "fontSize": 8.5
+            "fontSize": 8
           }
         ],
         "values": [
@@ -311,7 +311,7 @@
                 "color": "#F8FAFC"
               }
             },
-            "fontSize": 8.5
+            "fontSize": 8
           }
         ],
         "total": [
@@ -327,7 +327,7 @@
               }
             },
             "fontFamily": "Segoe UI Semibold",
-            "fontSize": 8.5
+            "fontSize": 8
           }
         ]
       }

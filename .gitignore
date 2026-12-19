@@ -26,3 +26,6 @@ derby.log
 .DS_Store
 Thumbs.db
 *.log
+
+# Local social preview graphic (uploaded via GitHub Settings)
+docs/images/social-preview.png

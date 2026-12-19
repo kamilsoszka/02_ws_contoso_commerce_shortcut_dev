@@ -1,0 +1,28 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Testing & Linting
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Spark / Local runs
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Environment & OS
+.env
+.env.*
+.DS_Store
+Thumbs.db
+*.log

@@ -4,46 +4,51 @@ table gold_fact_sales
 
 	column orderkey
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 28e93f1a-2b3f-4598-86de-21924178def5
 		sourceLineageTag: orderkey
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: orderkey
 
 		annotation SummarizationSetBy = Automatic
 
 	column linenumber
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: aad32443-9c3d-4034-80a5-9938bfbf8509
 		sourceLineageTag: linenumber
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: linenumber
 
 		annotation SummarizationSetBy = Automatic
 
 	column order_date_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: f6740fc6-2506-412d-8f55-3d14e129ffb2
 		sourceLineageTag: order_date_key
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: order_date_key
 
 		annotation SummarizationSetBy = Automatic
 
 	column delivery_date_key
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 52857f21-2df2-4440-94cc-05c5d87c5066
 		sourceLineageTag: delivery_date_key
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: delivery_date_key
 
 		annotation SummarizationSetBy = Automatic
 
 	column order_date
 		dataType: dateTime
+		isHidden
 		formatString: General Date
 		lineageTag: 3ddc38bb-57c9-4fa0-9bcc-c90eb74e3200
 		sourceLineageTag: order_date
@@ -54,6 +59,7 @@ table gold_fact_sales
 
 	column delivery_date
 		dataType: dateTime
+		isHidden
 		formatString: General Date
 		lineageTag: 0148e7fb-3be2-4c00-a73c-59759f376a3a
 		sourceLineageTag: delivery_date
@@ -64,36 +70,40 @@ table gold_fact_sales
 
 	column customerkey
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: ec1c0cbc-3c8c-438f-8379-dc10e2ca87ed
 		sourceLineageTag: customerkey
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: customerkey
 
 		annotation SummarizationSetBy = Automatic
 
 	column storekey
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: d6ba2dbb-e16c-4839-b903-631a81739dcd
 		sourceLineageTag: storekey
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: storekey
 
 		annotation SummarizationSetBy = Automatic
 
 	column productkey
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: ff539cf5-dab7-448e-acb2-ce8525b0e8f0
 		sourceLineageTag: productkey
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: productkey
 
 		annotation SummarizationSetBy = Automatic
 
 	column currency_code
 		dataType: string
+		isHidden
 		lineageTag: 29796dd3-2877-404d-8277-5f47a33caedf
 		sourceLineageTag: currency_code
 		summarizeBy: none
@@ -103,20 +113,22 @@ table gold_fact_sales
 
 	column quantity
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: e2326389-32b3-41c2-9fde-b3d099c0f8e4
 		sourceLineageTag: quantity
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: quantity
 
 		annotation SummarizationSetBy = Automatic
 
 	column unit_price
 		dataType: decimal
+		isHidden
 		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
 		lineageTag: e25c5881-ee65-451c-8a79-16070d60ad07
 		sourceLineageTag: unit_price
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: unit_price
 
 		annotation SummarizationSetBy = Automatic
@@ -125,10 +137,11 @@ table gold_fact_sales
 
 	column net_price
 		dataType: decimal
+		isHidden
 		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
 		lineageTag: 7b71c9b7-0b6c-4091-8e8d-d745cde0fb64
 		sourceLineageTag: net_price
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: net_price
 
 		annotation SummarizationSetBy = Automatic
@@ -137,10 +150,11 @@ table gold_fact_sales
 
 	column unit_cost
 		dataType: decimal
+		isHidden
 		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
 		lineageTag: a5b25a2e-1661-49c8-8f9c-d524608c26e7
 		sourceLineageTag: unit_cost
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: unit_cost
 
 		annotation SummarizationSetBy = Automatic
@@ -149,9 +163,10 @@ table gold_fact_sales
 
 	column exchange_rate
 		dataType: double
+		isHidden
 		lineageTag: 5840d201-d247-4bb0-beb1-4f1843b6f562
 		sourceLineageTag: exchange_rate
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: exchange_rate
 
 		annotation SummarizationSetBy = Automatic
@@ -160,10 +175,11 @@ table gold_fact_sales
 
 	column gross_sales_amount
 		dataType: decimal
+		isHidden
 		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
 		lineageTag: a422ca39-ba83-498d-ac0d-2d1e3a5905f9
 		sourceLineageTag: gross_sales_amount
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: gross_sales_amount
 
 		annotation SummarizationSetBy = Automatic
@@ -172,10 +188,11 @@ table gold_fact_sales
 
 	column net_sales_amount
 		dataType: decimal
+		isHidden
 		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
 		lineageTag: ac680aa4-b9ed-4b26-91da-579bf51037a5
 		sourceLineageTag: net_sales_amount
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: net_sales_amount
 
 		annotation SummarizationSetBy = Automatic
@@ -184,10 +201,11 @@ table gold_fact_sales
 
 	column cost_amount
 		dataType: decimal
+		isHidden
 		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
 		lineageTag: d372f94e-6cdb-47b5-aaf2-5adc23325a89
 		sourceLineageTag: cost_amount
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: cost_amount
 
 		annotation SummarizationSetBy = Automatic
@@ -196,10 +214,11 @@ table gold_fact_sales
 
 	column discount_amount
 		dataType: decimal
+		isHidden
 		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
 		lineageTag: 7c6ee7bf-19b8-4a27-994b-902a18b4c53b
 		sourceLineageTag: discount_amount
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: discount_amount
 
 		annotation SummarizationSetBy = Automatic
@@ -208,10 +227,11 @@ table gold_fact_sales
 
 	column margin_amount
 		dataType: decimal
+		isHidden
 		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
 		lineageTag: 819b3abd-1343-4856-8470-5fefc8a7d949
 		sourceLineageTag: margin_amount
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: margin_amount
 
 		annotation SummarizationSetBy = Automatic
@@ -220,9 +240,10 @@ table gold_fact_sales
 
 	column margin_percentage
 		dataType: double
+		isHidden
 		lineageTag: 7a55b997-a5d4-40d4-93c0-79b4290935d7
 		sourceLineageTag: margin_percentage
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: margin_percentage
 
 		annotation SummarizationSetBy = Automatic
@@ -231,6 +252,7 @@ table gold_fact_sales
 
 	column _gold_processed_at_utc
 		dataType: dateTime
+		isHidden
 		formatString: General Date
 		lineageTag: f2262b36-3721-4be3-a024-360cd3a52282
 		sourceLineageTag: _gold_processed_at_utc
@@ -245,4 +267,3 @@ table gold_fact_sales
 			entityName: gold_fact_sales
 			schemaName: dbo
 			expressionSource: 'DirectLake - lh_contoso_commerce'
-

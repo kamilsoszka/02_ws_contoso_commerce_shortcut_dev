@@ -4,10 +4,11 @@ table gold_dim_product
 
 	column productkey
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: ec8bfc6a-d79b-4e51-8d1c-08d64cd94773
 		sourceLineageTag: productkey
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: productkey
 
 		annotation SummarizationSetBy = Automatic
@@ -68,22 +69,21 @@ table gold_dim_product
 
 	column weight
 		dataType: decimal
-		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		formatString: #,0.##
 		lineageTag: 0793e416-9e62-463d-910e-45473a9cf915
 		sourceLineageTag: weight
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: weight
 
 		annotation SummarizationSetBy = Automatic
 
-		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
 
 	column cost
 		dataType: decimal
 		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
 		lineageTag: 47829e75-e636-4633-80b8-1aba24c79eba
 		sourceLineageTag: cost
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: cost
 
 		annotation SummarizationSetBy = Automatic
@@ -95,7 +95,7 @@ table gold_dim_product
 		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
 		lineageTag: 63f2000a-1f80-41a3-a2fd-6110cf16d95f
 		sourceLineageTag: price
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: price
 
 		annotation SummarizationSetBy = Automatic
@@ -104,10 +104,11 @@ table gold_dim_product
 
 	column categorykey
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 54d608f9-ee9f-4ad6-8f4f-7ad1e6c34663
 		sourceLineageTag: categorykey
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: categorykey
 
 		annotation SummarizationSetBy = Automatic
@@ -123,10 +124,11 @@ table gold_dim_product
 
 	column subcategorykey
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 72a22639-994e-40a0-af87-e708a9fc0fe5
 		sourceLineageTag: subcategorykey
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: subcategorykey
 
 		annotation SummarizationSetBy = Automatic
@@ -142,6 +144,7 @@ table gold_dim_product
 
 	column _gold_processed_at_utc
 		dataType: dateTime
+		isHidden
 		formatString: General Date
 		lineageTag: bc9cf47b-8f45-4933-9f97-8d3688b495d8
 		sourceLineageTag: _gold_processed_at_utc
@@ -156,4 +159,3 @@ table gold_dim_product
 			entityName: gold_dim_product
 			schemaName: dbo
 			expressionSource: 'DirectLake - lh_contoso_commerce'
-

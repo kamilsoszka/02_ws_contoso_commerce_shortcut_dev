@@ -4,20 +4,22 @@ table gold_dim_customer
 
 	column customerkey
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 88c106ee-68ed-40b6-becb-743c663ee3e8
 		sourceLineageTag: customerkey
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: customerkey
 
 		annotation SummarizationSetBy = Automatic
 
 	column geoareakey
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 08bdb885-2ba6-428e-a36a-70a7a8ff59fd
 		sourceLineageTag: geoareakey
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: geoareakey
 
 		annotation SummarizationSetBy = Automatic
@@ -183,7 +185,7 @@ table gold_dim_customer
 		formatString: 0
 		lineageTag: 95304c2a-41c7-4ed4-83cf-89ba68fcdd78
 		sourceLineageTag: age
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: age
 
 		annotation SummarizationSetBy = Automatic
@@ -219,8 +221,9 @@ table gold_dim_customer
 		dataType: double
 		lineageTag: d52000e6-078d-4543-8bd8-f9f6ac1e6135
 		sourceLineageTag: latitude
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: latitude
+		dataCategory: Latitude
 
 		annotation SummarizationSetBy = Automatic
 
@@ -230,8 +233,9 @@ table gold_dim_customer
 		dataType: double
 		lineageTag: 18496be2-73fb-4382-8b0e-f12bb8c860c8
 		sourceLineageTag: longitude
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: longitude
+		dataCategory: Longitude
 
 		annotation SummarizationSetBy = Automatic
 
@@ -239,6 +243,7 @@ table gold_dim_customer
 
 	column _gold_processed_at_utc
 		dataType: dateTime
+		isHidden
 		formatString: General Date
 		lineageTag: 7ef51b56-4b79-47a7-89af-4d45edabc47a
 		sourceLineageTag: _gold_processed_at_utc
@@ -253,4 +258,3 @@ table gold_dim_customer
 			entityName: gold_dim_customer
 			schemaName: dbo
 			expressionSource: 'DirectLake - lh_contoso_commerce'
-

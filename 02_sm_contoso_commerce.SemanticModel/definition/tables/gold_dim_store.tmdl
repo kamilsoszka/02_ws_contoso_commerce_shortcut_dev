@@ -4,10 +4,11 @@ table gold_dim_store
 
 	column storekey
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: f944483d-0c8a-40c2-a266-30806a87435e
 		sourceLineageTag: storekey
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: storekey
 
 		annotation SummarizationSetBy = Automatic
@@ -23,10 +24,11 @@ table gold_dim_store
 
 	column geoareakey
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 17c5506a-cf0a-4a61-b956-7669feb2f08a
 		sourceLineageTag: geoareakey
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: geoareakey
 
 		annotation SummarizationSetBy = Automatic
@@ -89,15 +91,14 @@ table gold_dim_store
 
 	column square_meters
 		dataType: decimal
-		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		formatString: #,0
 		lineageTag: a6d81e45-318e-4795-92e1-d4e271082d22
 		sourceLineageTag: square_meters
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: square_meters
 
 		annotation SummarizationSetBy = Automatic
 
-		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
 
 	column status
 		dataType: string
@@ -110,6 +111,7 @@ table gold_dim_store
 
 	column _gold_processed_at_utc
 		dataType: dateTime
+		isHidden
 		formatString: General Date
 		lineageTag: 67b1f85a-1ced-4382-99cc-e73e63c0aeaa
 		sourceLineageTag: _gold_processed_at_utc
@@ -124,4 +126,3 @@ table gold_dim_store
 			entityName: gold_dim_store
 			schemaName: dbo
 			expressionSource: 'DirectLake - lh_contoso_commerce'
-

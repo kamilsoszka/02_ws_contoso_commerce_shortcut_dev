@@ -13,6 +13,7 @@ table gold_dim_currency
 
 	column _gold_processed_at_utc
 		dataType: dateTime
+		isHidden
 		formatString: General Date
 		lineageTag: f3a97164-d1e4-4d39-a6d7-d14999d73ee9
 		sourceLineageTag: _gold_processed_at_utc
@@ -27,4 +28,3 @@ table gold_dim_currency
 			entityName: gold_dim_currency
 			schemaName: dbo
 			expressionSource: 'DirectLake - lh_contoso_commerce'
-

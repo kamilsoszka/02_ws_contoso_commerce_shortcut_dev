@@ -14,9 +14,9 @@
 import base64
 import json
 import time
+
 import sempy.fabric as fabric
 
-WORKSPACE_NAME = "02_ws_contoso_commerce_shortcut_dev"
 LAKEHOUSE_NAME = "lh_contoso_commerce"
 SEMANTIC_MODEL_NAME = "02_sm_contoso_commerce"
 TARGET_NOTEBOOKS = [
@@ -26,7 +26,7 @@ TARGET_NOTEBOOKS = [
 ]
 
 client = fabric.FabricRestClient()
-ws_id = fabric.resolve_workspace_id(WORKSPACE_NAME)
+ws_id = fabric.get_workspace_id()
 
 
 def fabric_lro_get_definition(url: str) -> dict:
@@ -52,90 +52,86 @@ def fabric_lro_get_definition(url: str) -> dict:
 
 
 print("=" * 80)
-print("1. ARTEFAKTY W WORKSPACE")
+print("1. FABRIC WORKSPACE INVENTORY")
 print("=" * 80)
 ws_info = client.get(f"v1/workspaces/{ws_id}").json()
-print(f"Workspace: {ws_info.get('displayName')} | Opis: {ws_info.get('description')}")
+workspace_name = ws_info.get("displayName", ws_id)
+print(f"Workspace: {workspace_name} | Description: {ws_info.get('description')}")
 
 items = client.get(f"v1/workspaces/{ws_id}/items").json().get("value", [])
 for it in sorted(items, key=lambda x: (x.get("type", ""), x.get("displayName", ""))):
-    print(f"- [{it['type']}] {it['displayName']} (id={it['id']}) | {it.get('description', '')}")
+    print(f"- [{it['type']}] {it['displayName']} (id={it['id']})")
 
 print("\n" + "=" * 80)
-print("2. ONELAKE SHORTCUTS & TABELE LAKEHOUSE")
+print("2. ONELAKE SHORTCUTS & LAKEHOUSE TABLES (SPARK SQL)")
 print("=" * 80)
-lh_item = next((i for i in items if i["displayName"] == LAKEHOUSE_NAME and i["type"] == "Lakehouse"), None)
+lh_item = next(
+    (i for i in items if i["displayName"] == LAKEHOUSE_NAME and i["type"] == "Lakehouse"),
+    None,
+)
 if lh_item:
     lh_id = lh_item["id"]
     try:
-        shortcuts = client.get(f"v1/workspaces/{ws_id}/items/{lh_id}/shortcuts").json().get("value", [])
-        print("Shortcuts:")
+        shortcuts = (
+            client.get(f"v1/workspaces/{ws_id}/items/{lh_id}/shortcuts")
+            .json()
+            .get("value", [])
+        )
+        print(f"Shortcuts ({len(shortcuts)}):")
         for sc in shortcuts:
-            print(f"  - path={sc.get('path')}, name={sc.get('name')}, target_keys={list(sc.get('target', {}).keys())}")
-    except Exception as e:
-        print(f"Nie udało się pobrać shortcuts: {e}")
-
-    try:
-        tbls_api = client.get(f"v1/workspaces/{ws_id}/lakehouses/{lh_id}/tables").json().get("data", [])
-        print(f"Tabele Delta z API ({len(tbls_api)}):")
-        for t in tbls_api:
-            print(f"  - {t.get('name')} (type={t.get('type')}, format={t.get('format')})")
-    except Exception as e:
-        print(f"Nie udało się pobrać tabel z API: {e}")
+            target_keys = list(sc.get("target", {}).keys())
+            print(
+                f"  - path={sc.get('path')}, name={sc.get('name')}, "
+                f"target_types={target_keys}"
+            )
+    except Exception as exc:
+        print(f"Shortcut API query skipped ({exc})")
 
 try:
     spark_tables = [t.name for t in spark.catalog.listTables()]
-    print(f"Liczba wierszy (Spark, {len(spark_tables)} tabel):")
+    print(f"Lakehouse Delta Tables ({len(spark_tables)}):")
     for tname in sorted(spark_tables):
-        try:
-            cnt = spark.table(tname).count()
-            cols_n = len(spark.table(tname).columns)
-            print(f"  - {tname}: {cnt:,} wierszy, {cols_n} kolumn")
-        except Exception as te:
-            print(f"  - {tname}: błąd odczytu ({te})")
-except Exception as e:
-    print(f"Spark Lakehouse niedostępny (brak podpiętego Lakehouse do tego notebooka): {e}")
+        df = spark.table(tname)
+        print(f"  - {tname}: {df.count():,} rows, {len(df.columns)} columns")
+except Exception as exc:
+    print(f"Spark Lakehouse unavailable (attach default Lakehouse to inspect tables): {exc}")
 
 print("\n" + "=" * 80)
-print("3. MODEL SEMANTYCZNY (TRYB I RELACJE)")
+print("3. SEMANTIC MODEL (DIRECT LAKE & RELATIONSHIPS)")
 print("=" * 80)
 try:
-    parts_df = fabric.list_partitions(dataset=SEMANTIC_MODEL_NAME, workspace=WORKSPACE_NAME)
-    print("Partycje / Storage Mode:")
+    parts_df = fabric.list_partitions(dataset=SEMANTIC_MODEL_NAME, workspace=ws_id)
+    print("Partitions / Storage Mode:")
     print(parts_df[["Table Name", "Mode", "Source Type"]].drop_duplicates().to_string(index=False))
-except Exception as e:
-    print(f"Błąd list_partitions: {e}")
+except Exception as exc:
+    print(f"Failed to list partitions: {exc}")
 
 try:
-    rel_df = fabric.list_relationships(dataset=SEMANTIC_MODEL_NAME, workspace=WORKSPACE_NAME)
-    print("\nRelacje:")
-    print(rel_df[["From Table", "From Column", "To Table", "To Column", "Multiplicity", "Active"]].to_string(index=False))
-except Exception as e:
-    print(f"Błąd list_relationships: {e}")
+    rel_df = fabric.list_relationships(dataset=SEMANTIC_MODEL_NAME, workspace=ws_id)
+    print("\nRelationships:")
+    cols = ["From Table", "From Column", "To Table", "To Column", "Multiplicity", "Active"]
+    print(rel_df[cols].to_string(index=False))
+except Exception as exc:
+    print(f"Failed to list relationships: {exc}")
 
 print("\n" + "=" * 80)
-print("4. ZAWARTOŚĆ NOTEBOOKÓW ETL")
+print("4. ETL NOTEBOOK DEFINITIONS SUMMARY")
 print("=" * 80)
 for nb_name in TARGET_NOTEBOOKS:
-    nb_item = next((i for i in items if i["displayName"] == nb_name and i["type"] == "Notebook"), None)
+    nb_item = next(
+        (i for i in items if i["displayName"] == nb_name and i["type"] == "Notebook"),
+        None,
+    )
     if not nb_item:
-        print(f"\n[!] Nie znaleziono notebooka: {nb_name}")
+        print(f"[!] Notebook not found: {nb_name}")
         continue
-    print(f"\n{'#' * 80}")
-    print(f"NOTEBOOK: {nb_name}")
-    print(f"{'#' * 80}")
     defn = fabric_lro_get_definition(
         f"v1/workspaces/{ws_id}/notebooks/{nb_item['id']}/getDefinition?format=ipynb"
     )
     ipynb_part = next(p for p in defn["parts"] if p["path"].endswith(".ipynb"))
     nb_json = json.loads(base64.b64decode(ipynb_part["payload"]).decode("utf-8"))
-    for idx, cell in enumerate(nb_json.get("cells", []), start=1):
-        ctype = cell.get("cell_type")
-        src = "".join(cell.get("source", [])).strip()
-        if not src:
-            continue
-        print(f"\n--- [{nb_name}] Cell {idx} ({ctype}) ---")
-        print(src)
+    code_cells = [c for c in nb_json.get("cells", []) if "".join(c.get("source", [])).strip()]
+    print(f"- {nb_name}: {len(code_cells)} active cell(s)")
 
 # METADATA ********************
 

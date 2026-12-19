@@ -205,3 +205,22 @@ def test_validate_notebooks_hygiene_positive_and_negative(tmp_path: Path):
     )
     errors = validate_notebooks_hygiene(tmp_path)
     assert len(errors) == 3
+def test_validate_tmdl_model_catches_shallow_multiline_dax(tmp_path: Path):
+    model_dir = tmp_path / "model.SemanticModel"
+    _write_minimal_valid_tmdl(model_dir)
+    (model_dir / "definition/tables/gold_measures.tmdl").write_text(
+        "table gold_measures\n"
+        "\tmeasure 'Delivered Net Sales' =\n"
+        "\t\tCALCULATE([Net Sales], USERELATIONSHIP(f[d], d[k]))\n"
+        "\t\tformatString: $#,0.00\n",
+        encoding="utf-8",
+    )
+    errors = validate_tmdl_model(model_dir)
+    assert any("multi-line DAX" in e for e in errors)
+
+
+def test_repository_artifacts_pass_all_validators():
+    repo_root = Path(__file__).resolve().parents[1]
+    assert validate_notebooks_hygiene(repo_root) == []
+    assert validate_tmdl_model(repo_root / "02_sm_contoso_commerce.SemanticModel") == []
+    assert validate_pbir_report(repo_root / "02_rp_contoso_commerce_executive.Report") == []

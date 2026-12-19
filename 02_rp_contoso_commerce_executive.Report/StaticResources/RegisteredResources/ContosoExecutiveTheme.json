@@ -116,7 +116,7 @@
                 "color": "#475569"
               }
             },
-            "fontSize": 9,
+            "fontSize": 8.5,
             "gridlineShow": false
           }
         ],
@@ -127,7 +127,7 @@
                 "color": "#64748B"
               }
             },
-            "fontSize": 9,
+            "fontSize": 8.5,
             "gridlineShow": true,
             "gridlineColor": {
               "solid": {
@@ -154,7 +154,7 @@
                 "color": "#334155"
               }
             },
-            "fontSize": 8.5
+            "fontSize": 8
           }
         ]
       }
@@ -206,8 +206,10 @@
                 "color": "#0F172A"
               }
             },
-            "fontSize": 18,
-            "fontFamily": "Segoe UI Semibold"
+            "fontSize": 17,
+            "fontFamily": "Segoe UI Semibold",
+            "labelDisplayUnits": 0,
+            "labelPrecision": 2
           }
         ],
         "label": [
@@ -218,7 +220,7 @@
                 "color": "#64748B"
               }
             },
-            "fontSize": 9.5,
+            "fontSize": 9,
             "fontFamily": "Segoe UI Semibold",
             "position": "aboveValue"
           }
@@ -263,7 +265,7 @@
                 "color": "#F1F5F9"
               }
             },
-            "rowPadding": 5,
+            "rowPadding": 4,
             "outlineColor": {
               "solid": {
                 "color": "#E2E8F0"
@@ -284,7 +286,7 @@
               }
             },
             "fontFamily": "Segoe UI Semibold",
-            "fontSize": 9
+            "fontSize": 8.5
           }
         ],
         "values": [
@@ -309,7 +311,7 @@
                 "color": "#F8FAFC"
               }
             },
-            "fontSize": 9
+            "fontSize": 8.5
           }
         ],
         "total": [
@@ -324,7 +326,8 @@
                 "color": "#EFF6FF"
               }
             },
-            "fontFamily": "Segoe UI Semibold"
+            "fontFamily": "Segoe UI Semibold",
+            "fontSize": 8.5
           }
         ]
       }

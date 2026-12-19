@@ -26,6 +26,16 @@ NON_CURRENCY_NUMERIC_COLUMNS: set[str] = {
     "longitude",
 }
 
+DISPLAY_NAME_VISUAL_TYPES: set[str] = {
+    "tableEx",
+    "donutChart",
+    "lineChart",
+    "clusteredBarChart",
+    "clusteredColumnChart",
+    "lineClusteredColumnComboChart",
+    "slicer",
+}
+
 SNAKE_CASE_RE = re.compile(r"^[a-z0-9]+(_[a-z0-9]+)+$")
 
 
@@ -62,6 +72,10 @@ def _parse_tmdl_blocks(tmdl_text: str) -> dict[str, list[str]]:
     return blocks
 
 
+def _leading_indent_len(line: str) -> int:
+    return len(line) - len(line.lstrip("\t "))
+
+
 def validate_tmdl_model(model_dir: Path) -> list[str]:
     """Validate TMDL hygiene: AutoDateTime OFF, DirectLakeOnly, hidden keys, clean formats."""
     errors: list[str] = []
@@ -94,6 +108,13 @@ def validate_tmdl_model(model_dir: Path) -> list[str]:
         return errors
 
     measures_text = ""
+    prop_prefixes = (
+        "formatString:",
+        "displayFolder:",
+        "lineageTag:",
+        "changedProperty",
+        "annotation ",
+    )
     for tbl_path in table_files:
         text = tbl_path.read_text(encoding="utf-8")
         if tbl_path.name == "gold_measures.tmdl":
@@ -101,6 +122,22 @@ def validate_tmdl_model(model_dir: Path) -> list[str]:
 
         blocks = _parse_tmdl_blocks(text)
         for header, lines in blocks.items():
+            if header.startswith("measure "):
+                header_indent = _leading_indent_len(lines[0])
+                for line in lines[1:]:
+                    s = line.strip()
+                    if not s or s.startswith("///"):
+                        continue
+                    if s.startswith(prop_prefixes):
+                        break
+                    if _leading_indent_len(line) <= header_indent + 1:
+                        errors.append(
+                            f"{tbl_path.name}: multi-line DAX in '{header}' must be "
+                            "indented deeper than property lines."
+                        )
+                        break
+                continue
+
             if not header.startswith("column "):
                 continue
             col_name = header.removeprefix("column ").strip().strip("'")
@@ -113,6 +150,9 @@ def validate_tmdl_model(model_dir: Path) -> list[str]:
                 col_name.endswith("key") or col_name in {"orderkey", "linenumber"}
             ) and "isHidden" not in block_str:
                 errors.append(f"{tbl_path.name}: key column '{col_name}' must be isHidden.")
+
+            if tbl_path.name == "gold_fact_sales.tmdl" and "isHidden" not in block_str:
+                errors.append(f"{tbl_path.name}: fact column '{col_name}' must be isHidden.")
 
             if col_name in NON_CURRENCY_NUMERIC_COLUMNS and "\\$" in block_str:
                 errors.append(
@@ -217,16 +257,16 @@ def validate_pbir_report(report_dir: Path) -> list[str]:
                     prop = field["Column"].get("Property", "")
                     display_name = proj.get("displayName")
                     if (SNAKE_CASE_RE.match(prop) or prop.islower()) and not display_name:
-                        if vtype in {"tableEx", "donutChart", "lineChart"}:
+                        if vtype in DISPLAY_NAME_VISUAL_TYPES:
                             errors.append(
                                 f"Page '{page_id}' visual '{vname}' ({vtype}) exposes raw "
                                 f"column '{prop}' without displayName."
                             )
 
-            if vtype == "tableEx" and h < 240:
+            if vtype == "tableEx" and h < 246:
                 errors.append(
                     f"Page '{page_id}' table '{vname}' height={h}px is too short for "
-                    "Top 5 + Total without scrollbar (expected >= 240)."
+                    "Top 5 + Total without scrollbar (expected >= 246)."
                 )
 
         if header_text and page_display_name and page_display_name not in header_text:

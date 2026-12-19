@@ -22,1152 +22,28 @@
 
 # CELL ********************
 
-
-import requests
-
-# --------------------------------------------------
-# Fabric REST API - connection test
-# --------------------------------------------------
-
-WORKSPACE_ID = "71d36168-3a0c-4516-b47f-e0f1a71660bc"
-
-# Obtain Microsoft Entra access token from Fabric
-token = notebookutils.credentials.getToken("pbi")
-
-# Prepare API headers
-headers = {
-    "Authorization": f"Bearer {token}",
-    "Content-Type": "application/json"
-}
-
-# Test API connection by retrieving workspace metadata
-url = f"https://api.fabric.microsoft.com/v1/workspaces/{WORKSPACE_ID}"
-
-response = requests.get(url, headers=headers)
-
-print("HTTP status:", response.status_code)
-
-if response.status_code == 200:
-    workspace = response.json()
-
-    print("\nREST API connection successful!")
-    print("Workspace name:", workspace.get("displayName"))
-    print("Workspace ID:", workspace.get("id"))
-    print("Workspace type:", workspace.get("type"))
-
-else:
-    print("\nREST API request failed.")
-    print("Response:", response.text[:1000])
-
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-
-# --------------------------------------------------
-# Fabric REST API - list reports in workspace
-# --------------------------------------------------
-
-reports_url = (
-    f"https://api.fabric.microsoft.com/v1/"
-    f"workspaces/{WORKSPACE_ID}/reports"
-)
-
-response = requests.get(reports_url, headers=headers)
-
-print("HTTP status:", response.status_code)
-
-if response.status_code == 200:
-
-    reports_data = response.json()
-
-    print("\nReports in workspace:")
-    print("-" * 80)
-
-    for report in reports_data.get("value", []):
-
-        print("Name:", report.get("displayName"))
-        print("Report ID:", report.get("id"))
-        print("Type:", report.get("type"))
-        print("-" * 80)
-
-else:
-
-    print("API request failed:")
-    print(response.text[:1000])
-
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-
-# --------------------------------------------------
-# Fabric REST API - get report definition
-# --------------------------------------------------
-
-REPORT_ID = "7b6bfb1a-87b1-4045-b604-ec38704f1dc9"
-
-definition_url = (
-    f"https://api.fabric.microsoft.com/v1/workspaces/"
-    f"{WORKSPACE_ID}/reports/{REPORT_ID}/getDefinition"
-)
-
-response = requests.post(
-    definition_url,
-    headers=headers
-)
-
-print("HTTP status:", response.status_code)
-
-if response.status_code == 200:
-
-    report_definition = response.json()
-
-    parts = report_definition.get("definition", {}).get("parts", [])
-
-    print("\nDefinition retrieved successfully!")
-    print("Number of definition parts:", len(parts))
-
-    for part in parts:
-        print(
-            "Path:",
-            part.get("path"),
-            "| Payload type:",
-            part.get("payloadType")
-        )
-
-elif response.status_code == 202:
-
-    print("Definition retrieval accepted (long-running operation).")
-    print("Operation location:", response.headers.get("Location"))
-    print("Retry after:", response.headers.get("Retry-After"))
-
-else:
-
-    print("API request failed:")
-    print(response.text[:2000])
-
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-
-# --------------------------------------------------
-# Fabric REST API - poll report definition operation
-# --------------------------------------------------
-
-import time
-
-operation_url = (
-    "https://wabi-west-europe-d-primary-redirect.analysis.windows.net"
-    "/v1/operations/a1609a05-4ebd-4cf6-89a1-8bf0d62fa156"
-)
-
-retry_after = 20
-max_attempts = 15
-
-for attempt in range(1, max_attempts + 1):
-
-    print(f"Polling attempt {attempt}/{max_attempts}...")
-
-    time.sleep(retry_after)
-
-    operation_response = requests.get(
-        operation_url,
-        headers=headers
-    )
-
-    print("HTTP status:", operation_response.status_code)
-
-    if operation_response.status_code != 200:
-        print(operation_response.text[:1000])
-        break
-
-    operation_status = operation_response.json()
-
-    print("Status:", operation_status.get("status"))
-    print("Progress:", operation_status.get("percentComplete"))
-
-    status = operation_status.get("status")
-
-    if status == "Succeeded":
-        print("\nOperation completed successfully!")
-        break
-
-    elif status == "Failed":
-        print("\nOperation failed!")
-        print(operation_status.get("error"))
-        break
-
-    retry_after = int(
-        operation_response.headers.get("Retry-After", 20)
-    )
-
-else:
-    print("\nPolling limit reached. Operation may still be running.")
-
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-
-# --------------------------------------------------
-# Fabric REST API - retrieve completed report definition
-# --------------------------------------------------
-
 import base64
-
-result_url = operation_url.rstrip("/") + "/result"
-
-result_response = requests.get(
-    result_url,
-    headers=headers
-)
-
-print("HTTP status:", result_response.status_code)
-
-if result_response.status_code == 200:
-
-    report_result = result_response.json()
-
-    report_parts = (
-        report_result.get("definition", {}).get("parts", [])
-    )
-
-    print("\nDefinition retrieved!")
-    print("Number of parts:", len(report_parts))
-
-    print("\nFiles in report definition:")
-    print("-" * 80)
-
-    for part in report_parts:
-
-        print(
-            "Path:", part.get("path"),
-            "| Type:", part.get("payloadType")
-        )
-
-else:
-
-    print("Failed to retrieve result:")
-    print(result_response.text[:2000])
-
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-import base64
-
-decoded_report_parts = {}
-
-for part in report_parts:
-    path = part.get("path")
-    payload = part.get("payload")
-    payload_type = part.get("payloadType")
-
-    if payload and payload_type == "InlineBase64":
-        decoded_bytes = base64.b64decode(payload)
-        decoded_text = decoded_bytes.decode("utf-8", errors="replace")
-        decoded_report_parts[path] = decoded_text
-
-print(f"Decoded parts: {len(decoded_report_parts)}")
-print("Done.")
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-import json
-
-def parse_json_part(path):
-    content = decoded_report_parts.get(path)
-    if content is None:
-        return None
-    try:
-        return json.loads(content)
-    except Exception as e:
-        print(f"JSON error in {path}: {e}")
-        return None
-
-# Report binding
-print("=== definition.pbir ===")
-print(decoded_report_parts.get("definition.pbir", "Not found"))
-
-# Report metadata
-print("\n=== report.json ===")
-print(json.dumps(
-    parse_json_part("definition/report.json"),
-    indent=2,
-    ensure_ascii=False
-))
-
-# Pages
-print("\n=== pages.json ===")
-print(json.dumps(
-    parse_json_part("definition/pages/pages.json"),
-    indent=2,
-    ensure_ascii=False
-))
-
-# Visual inventory
-print("\n=== VISUAL INVENTORY ===")
-
-for path in decoded_report_parts:
-    if "/visuals/" in path and path.endswith("/visual.json"):
-        visual = parse_json_part(path)
-        if visual is not None:
-            visual_type = visual.get("visual", {}).get("visualType", "unknown")
-            visual_name = visual.get("name", "unknown")
-            print(f"\nFile: {path}")
-            print(f"Name: {visual_name}")
-            print(f"Type: {visual_type}")
-            print(json.dumps(visual, indent=2, ensure_ascii=False)[:3000])
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-import json
-
-print("=== VISUALS: COMPACT AUDIT ===")
-
-for path, content in decoded_report_parts.items():
-    if "/visuals/" not in path or not path.endswith("/visual.json"):
-        continue
-
-    v = json.loads(content)
-    visual = v.get("visual", {})
-    query_state = visual.get("query", {}).get("queryState", {})
-    pos = v.get("position", {})
-
-    print("\n---", v.get("name"), "---")
-    print("Type:", visual.get("visualType"))
-    print("Position:", pos)
-
-    for bucket, data in query_state.items():
-        for projection in data.get("projections", []):
-            field = projection.get("field", {})
-            if "Column" in field:
-                entity = field["Column"]["Expression"]["SourceRef"].get("Entity")
-                prop = field["Column"].get("Property")
-                print(f"{bucket}: COLUMN {entity}.{prop}")
-            elif "Measure" in field:
-                entity = field["Measure"]["Expression"]["SourceRef"].get("Entity")
-                prop = field["Measure"].get("Property")
-                print(f"{bucket}: MEASURE {entity}.{prop}")
-
-    sort = visual.get("query", {}).get("sortDefinition", {})
-    if sort:
-        print("Sort:", json.dumps(sort, ensure_ascii=False))
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-import json
-
-# Page configuration
-page_path = "definition/pages/2460d1c4546e48a16067/page.json"
-
-print("=== PAGE CONFIG ===")
-print(decoded_report_parts.get(page_path, "Page file not found"))
-
-# Textbox content and configuration
-print("\n=== TEXTBOXES ===")
-
-for path, content in decoded_report_parts.items():
-    if "/visuals/" not in path or not path.endswith("/visual.json"):
-        continue
-
-    v = json.loads(content)
-    visual = v.get("visual", {})
-
-    if visual.get("visualType") == "textbox":
-        print("\n---", v.get("name"), "---")
-        print(json.dumps(v, indent=2, ensure_ascii=False))
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-print("Report ID:", REPORT_ID)
-print("Workspace ID:", WORKSPACE_ID)
-print("Definition parts:", len(decoded_report_parts))
-print("Semantic model:", "02_sm_contoso_commerce")
-print("Ready to modify existing report")
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-import json
-import base64
-import requests
-import time
-
-# ==========================================
-# 1. EXISTING VISUAL IDS
-# ==========================================
-
-page_id = "2460d1c4546e48a16067"
-base = f"definition/pages/{page_id}/visuals/"
-
-# ==========================================
-# 2. NEW LAYOUT
-# ==========================================
-
-new_positions = {
-    # Main chart: Units Sold
-    "8ebc77df424ac89fd800": {
-        "x": 20, "y": 120, "z": 10000,
-        "width": 920, "height": 590, "tabOrder": 0
-    },
-
-    # Margin
-    "d5e476931469e77fb909": {
-        "x": 970, "y": 120, "z": 9000,
-        "width": 930, "height": 285, "tabOrder": 1
-    },
-
-    # Total Cost
-    "fea0bc26b480ba0f062b": {
-        "x": 970, "y": 425, "z": 8000,
-        "width": 450, "height": 285, "tabOrder": 2
-    },
-
-    # Net Sales
-    "c798e183fcb375d771cb": {
-        "x": 1450, "y": 425, "z": 7000,
-        "width": 450, "height": 285, "tabOrder": 3
-    },
-
-    # Narrative / generated text visual
-    "4d46bfdbea22a31271af": {
-        "x": 20, "y": 730, "z": 11000,
-        "width": 920, "height": 320, "tabOrder": 4
-    },
-
-    # KPI cards
-    "a248f18e8f7d85f9c4d8": {
-        "x": 970, "y": 20, "z": 15000,
-        "width": 220, "height": 75, "tabOrder": 5
-    },
-    "72894d7042a05e29e477": {
-        "x": 1200, "y": 20, "z": 14000,
-        "width": 220, "height": 75, "tabOrder": 6
-    },
-    "85a63a62d95430859f7c": {
-        "x": 1430, "y": 20, "z": 13000,
-        "width": 220, "height": 75, "tabOrder": 7
-    },
-    "526e90bf1ddd9cff4843": {
-        "x": 1660, "y": 20, "z": 12000,
-        "width": 240, "height": 75, "tabOrder": 8
-    },
-
-    # Background shapes
-    "411f9cf66e15f956c6db": {
-        "x": 10, "y": 110, "z": 100,
-        "width": 950, "height": 950, "tabOrder": -1
-    },
-    "7a2bbf34e57f00869274": {
-        "x": 960, "y": 110, "z": 200,
-        "width": 950, "height": 300, "tabOrder": -2
-    },
-    "34db1535e2b029d5799a": {
-        "x": 960, "y": 415, "z": 300,
-        "width": 465, "height": 645, "tabOrder": -3
-    },
-    "b43a955b0dfce2fae940": {
-        "x": 1435, "y": 415, "z": 400,
-        "width": 475, "height": 645, "tabOrder": -4
-    },
-
-    # Header text
-    "052b49a0c67965d34f70": {
-        "x": 20, "y": 12, "z": 20000,
-        "width": 500, "height": 42, "tabOrder": 100
-    },
-    "fc0ec879bbb1f63fd263": {
-        "x": 20, "y": 55, "z": 19000,
-        "width": 600, "height": 40, "tabOrder": 99
-    },
-
-    # Top strip background
-    "5540b9270ea4a2ae0a0b": {
-        "x": 10, "y": 5, "z": 0,
-        "width": 1900, "height": 100, "tabOrder": -10
-    }
-}
-
-# ==========================================
-# 3. MODIFY EXISTING PBIR PARTS
-# ==========================================
-
-modified_parts = {}
-
-for path, content in decoded_report_parts.items():
-
-    if "/visuals/" not in path or not path.endswith("/visual.json"):
-        continue
-
-    visual_json = json.loads(content)
-    visual_id = visual_json.get("name")
-
-    if visual_id in new_positions:
-        visual_json["position"] = new_positions[visual_id]
-        modified_parts[path] = json.dumps(
-            visual_json, ensure_ascii=False
-        )
-
-print("Visuals repositioned:", len(modified_parts))
-
-# ==========================================
-# 4. BUILD UPDATED DEFINITION
-# ==========================================
-
-updated_report_parts = []
-
-for part in report_parts:
-    path = part["path"]
-
-    if path in modified_parts:
-        new_payload = base64.b64encode(
-            modified_parts[path].encode("utf-8")
-        ).decode("utf-8")
-
-        updated_report_parts.append({
-            "path": path,
-            "payload": new_payload,
-            "payloadType": "InlineBase64"
-        })
-    else:
-        updated_report_parts.append(part)
-
-# ==========================================
-# 5. SEND UPDATE TO FABRIC
-# ==========================================
-
-url = (
-    f"https://api.fabric.microsoft.com/v1/workspaces/"
-    f"{WORKSPACE_ID}/reports/{REPORT_ID}/updateDefinition"
-)
-
-response = requests.post(
-    url,
-    headers=headers,
-    json={"definition": {"parts": updated_report_parts}}
-)
-
-print("HTTP status:", response.status_code)
-print("Response:", response.text[:3000])
-
-if response.status_code == 200:
-    print("Definition updated successfully.")
-
-elif response.status_code == 202:
-    operation_url = response.headers.get("Location")
-    retry_after = int(response.headers.get("Retry-After", 10))
-
-    print("Fabric accepted the update.")
-    print("Operation:", operation_url)
-
-    while operation_url:
-        time.sleep(retry_after)
-
-        status_response = requests.get(
-            operation_url,
-            headers=headers
-        )
-
-        status_response.raise_for_status()
-        status_data = status_response.json()
-
-        status = status_data.get("status")
-        print("Operation status:", status)
-
-        if status == "Succeeded":
-            print("REPORT UPDATED SUCCESSFULLY!")
-            break
-
-        if status in ["Failed", "Cancelled"]:
-            print("Operation failed:", status_data)
-            break
-
-        retry_after = int(
-            status_response.headers.get("Retry-After", 10)
-        )
-
-else:
-    print("Update failed.")
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-import time
-import requests
-
-operation_url = "https://wabi-west-europe-d-primary-redirect.analysis.windows.net/v1/operations/747d1732-ea41-416d-a588-da153f09ff1b"
-
-while True:
-    r = requests.get(operation_url, headers=headers)
-    r.raise_for_status()
-    result = r.json()
-
-    print("Status:", result.get("status"))
-
-    if result.get("status") == "Succeeded":
-        print("✅ Report definition updated!")
-        break
-
-    if result.get("status") in ("Failed", "Cancelled"):
-        print(result)
-        break
-
-    time.sleep(10)
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-import json
-
-chart_ids = [
-    "8ebc77df424ac89fd800",
-    "d5e476931469e77fb909",
-    "fea0bc26b480ba0f062b",
-    "c798e183fcb375d771cb"
-]
-
-for path, content in decoded_report_parts.items():
-    if "/visuals/" not in path or not path.endswith("/visual.json"):
-        continue
-
-    v = json.loads(content)
-    if v.get("name") in chart_ids:
-        print("\n" + "="*80)
-        print("VISUAL:", v.get("name"))
-        print("="*80)
-        print(json.dumps(v, indent=2, ensure_ascii=False))
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-import json
-import base64
-import requests
-import time
-
-chart_ids = {
-    "8ebc77df424ac89fd800",
-    "d5e476931469e77fb909",
-    "fea0bc26b480ba0f062b",
-    "c798e183fcb375d771cb"
-}
-
-modified_parts = {}
-
-for path, content in decoded_report_parts.items():
-    if "/visuals/" not in path or not path.endswith("/visual.json"):
-        continue
-
-    v = json.loads(content)
-    if v.get("name") not in chart_ids:
-        continue
-
-    v["visual"]["query"]["sortDefinition"] = {
-        "sort": [{
-            "field": {
-                "Column": {
-                    "Expression": {
-                        "SourceRef": {"Entity": "gold_dim_date"}
-                    },
-                    "Property": "yearquarter"
-                }
-            },
-            "direction": "Ascending"
-        }]
-    }
-
-    modified_parts[path] = json.dumps(v, ensure_ascii=False)
-
-updated_report_parts = []
-for part in report_parts:
-    path = part["path"]
-    if path in modified_parts:
-        payload = base64.b64encode(
-            modified_parts[path].encode("utf-8")
-        ).decode("utf-8")
-        updated_report_parts.append({
-            "path": path,
-            "payload": payload,
-            "payloadType": "InlineBase64"
-        })
-    else:
-        updated_report_parts.append(part)
-
-url = f"https://api.fabric.microsoft.com/v1/workspaces/{WORKSPACE_ID}/reports/{REPORT_ID}/updateDefinition"
-
-r = requests.post(url, headers=headers, json={
-    "definition": {"parts": updated_report_parts}
-})
-
-print("HTTP:", r.status_code)
-print(r.text[:2000])
-
-if r.status_code == 202:
-    operation_url = r.headers.get("Location")
-    retry_after = int(r.headers.get("Retry-After", 10))
-
-    while operation_url:
-        time.sleep(retry_after)
-        s = requests.get(operation_url, headers=headers)
-        s.raise_for_status()
-        data = s.json()
-        status = data.get("status")
-        print("Status:", status)
-
-        if status == "Succeeded":
-            print("✅ Chronological sorting applied!")
-            break
-        if status in ["Failed", "Cancelled"]:
-            print(data)
-            break
-
-        retry_after = int(s.headers.get("Retry-After", 10))
-
-elif r.status_code == 200:
-    print("✅ Chronological sorting applied!")
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-import json
-import base64
-import requests
-import time
-
-chart_ids = {
-    "8ebc77df424ac89fd800",
-    "d5e476931469e77fb909",
-    "fea0bc26b480ba0f062b",
-    "c798e183fcb375d771cb"
-}
-
-modified_parts = {}
-
-for path, content in decoded_report_parts.items():
-    if "/visuals/" not in path or not path.endswith("/visual.json"):
-        continue
-
-    v = json.loads(content)
-
-    if v.get("name") not in chart_ids:
-        continue
-
-    objects = v.setdefault("visual", {}).setdefault("objects", {})
-    data_points = objects.setdefault("dataPoint", [{}])
-
-    if not data_points:
-        data_points.append({})
-
-    props = data_points[0].setdefault("properties", {})
-    props["fill"] = {
-        "solid": {
-            "color": {
-                "expr": {
-                    "Literal": {
-                        "Value": "'#1473E6'"
-                    }
-                }
-            }
-        }
-    }
-
-    modified_parts[path] = json.dumps(v, ensure_ascii=False)
-
-updated_report_parts = []
-
-for part in report_parts:
-    path = part["path"]
-
-    if path in modified_parts:
-        payload = base64.b64encode(
-            modified_parts[path].encode("utf-8")
-        ).decode("utf-8")
-
-        updated_report_parts.append({
-            "path": path,
-            "payload": payload,
-            "payloadType": "InlineBase64"
-        })
-    else:
-        updated_report_parts.append(part)
-
-url = f"https://api.fabric.microsoft.com/v1/workspaces/{WORKSPACE_ID}/reports/{REPORT_ID}/updateDefinition"
-
-r = requests.post(url, headers=headers, json={
-    "definition": {"parts": updated_report_parts}
-})
-
-print("HTTP:", r.status_code)
-print(r.text[:2000])
-
-if r.status_code == 202:
-    operation_url = r.headers.get("Location")
-    retry_after = int(r.headers.get("Retry-After", 10))
-
-    while operation_url:
-        time.sleep(retry_after)
-        s = requests.get(operation_url, headers=headers)
-        s.raise_for_status()
-        data = s.json()
-        status = data.get("status")
-        print("Status:", status)
-
-        if status == "Succeeded":
-            print("✅ Chart colors updated!")
-            break
-
-        if status in ["Failed", "Cancelled"]:
-            print(data)
-            break
-
-        retry_after = int(s.headers.get("Retry-After", 10))
-
-elif r.status_code == 200:
-    print("✅ Chart colors updated!")
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-import requests
-import time
-
-url = f"https://api.fabric.microsoft.com/v1/workspaces/{WORKSPACE_ID}/reports/{REPORT_ID}/getDefinition"
-
-r = requests.post(url, headers=headers)
-print("HTTP:", r.status_code)
-
-if r.status_code == 202:
-    operation_url = r.headers.get("Location")
-    retry_after = int(r.headers.get("Retry-After", 10))
-
-    while operation_url:
-        time.sleep(retry_after)
-        s = requests.get(operation_url, headers=headers)
-        s.raise_for_status()
-        data = s.json()
-
-        status = data.get("status")
-        print("Status:", status)
-
-        if status == "Succeeded":
-            result_url = operation_url + "/result"
-            result_response = requests.get(result_url, headers=headers)
-            result_response.raise_for_status()
-            definition_data = result_response.json()
-
-            report_parts = definition_data["definition"]["parts"]
-            print("Fresh definition parts:", len(report_parts))
-            break
-
-        if status in ["Failed", "Cancelled"]:
-            print(data)
-            break
-
-        retry_after = int(s.headers.get("Retry-After", 10))
-
-elif r.status_code == 200:
-    definition_data = r.json()
-    report_parts = definition_data["definition"]["parts"]
-    print("Fresh definition parts:", len(report_parts))
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-import json
-import base64
-import requests
-import time
-
-chart_ids = {
-    "8ebc77df424ac89fd800",
-    "d5e476931469e77fb909",
-    "fea0bc26b480ba0f062b",
-    "c798e183fcb375d771cb"
-}
-
-# Dekodowanie świeżej definicji, pobranej właśnie z Fabric
-decoded_fresh = {}
-
-for part in report_parts:
-    if part.get("payloadType") == "InlineBase64":
-        decoded_fresh[part["path"]] = base64.b64decode(
-            part["payload"]
-        ).decode("utf-8")
-
-modified_parts = {}
-
-# Jednoczesna zmiana koloru i sortowania 4 wykresów
-for path, content in decoded_fresh.items():
-    if not path.endswith("/visual.json"):
-        continue
-
-    v = json.loads(content)
-
-    if v.get("name") not in chart_ids:
-        continue
-
-    visual = v.setdefault("visual", {})
-
-    # Jeden kolor dla wszystkich wykresów
-    objects = visual.setdefault("objects", {})
-    data_point = objects.setdefault("dataPoint", [{}])
-
-    if not data_point:
-        data_point.append({})
-
-    data_point[0].setdefault("properties", {})["fill"] = {
-        "solid": {
-            "color": {
-                "expr": {
-                    "Literal": {
-                        "Value": "'#1473E6'"
-                    }
-                }
-            }
-        }
-    }
-
-    # Sortowanie chronologiczne
-    visual.setdefault("query", {})["sortDefinition"] = {
-        "sort": [{
-            "field": {
-                "Column": {
-                    "Expression": {
-                        "SourceRef": {
-                            "Entity": "gold_dim_date"
-                        }
-                    },
-                    "Property": "yearquarter"
-                }
-            },
-            "direction": "Ascending"
-        }]
-    }
-
-    modified_parts[path] = json.dumps(v, ensure_ascii=False)
-
-print("Charts modified:", len(modified_parts))
-
-# Zbudowanie pełnej definicji na podstawie świeżych danych
-updated_report_parts = []
-
-for part in report_parts:
-    path = part["path"]
-
-    if path in modified_parts:
-        payload = base64.b64encode(
-            modified_parts[path].encode("utf-8")
-        ).decode("utf-8")
-
-        updated_report_parts.append({
-            "path": path,
-            "payload": payload,
-            "payloadType": "InlineBase64"
-        })
-    else:
-        updated_report_parts.append(part)
-
-# Wysłanie jednej aktualizacji
-url = f"https://api.fabric.microsoft.com/v1/workspaces/{WORKSPACE_ID}/reports/{REPORT_ID}/updateDefinition"
-
-r = requests.post(url, headers=headers, json={
-    "definition": {"parts": updated_report_parts}
-})
-
-print("HTTP:", r.status_code)
-print(r.text[:1000])
-
-if r.status_code == 202:
-    operation_url = r.headers.get("Location")
-    retry_after = int(r.headers.get("Retry-After", 10))
-
-    while operation_url:
-        time.sleep(retry_after)
-        s = requests.get(operation_url, headers=headers)
-        s.raise_for_status()
-        data = s.json()
-        status = data.get("status")
-        print("Status:", status)
-
-        if status == "Succeeded":
-            print("✅ Both changes applied.")
-            break
-
-        if status in ["Failed", "Cancelled"]:
-            print("❌ Operation failed:", data)
-            break
-
-        retry_after = int(s.headers.get("Retry-After", 10))
-
-elif r.status_code == 200:
-    print("✅ Both changes applied.")
-else:
-    print("❌ Update rejected:", r.text)
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-import sempy.fabric as fabric
-
-dataset = "02_sm_contoso_commerce"
-workspace = "02_ws_contoso_commerce_shortcut_dev"
-
-print("=== TABELE I KOLUMNY ===")
-cols = fabric.list_columns(dataset=dataset, workspace=workspace)
-print(cols[['Table Name', 'Column Name', 'Data Type']].to_string(index=False))
-
-print("\n=== MIARY ===")
-measures = fabric.list_measures(dataset=dataset, workspace=workspace)
-print(measures[['Table Name', 'Measure Name', 'Measure Expression']].to_string(index=False))
-
-# METADATA ********************
-
-# META {
-# META   "language": "python",
-# META   "language_group": "synapse_pyspark"
-# META }
-
-# CELL ********************
-
-import base64
+import hashlib
 import json
 import time
-import uuid
 import sempy.fabric as fabric
 
 # ==============================================================================
-# 1. KONFIGURACJA
+# 1. CONFIGURATION
 # ==============================================================================
-WORKSPACE_NAME = "02_ws_contoso_commerce_shortcut_dev"
 SEMANTIC_MODEL_NAME = "02_sm_contoso_commerce"
 REPORT_NAME = "02_rp_contoso_commerce_executive"
-REPORT_DESCRIPTION = "Modern 3-page Executive Analytics Report generated via Fabric Notebook (PBIR)."
-
-client = fabric.FabricRestClient()
-
-ws_id = fabric.resolve_workspace_id(WORKSPACE_NAME)
-model_id = fabric.resolve_item_id(
-    SEMANTIC_MODEL_NAME, type="SemanticModel", workspace=WORKSPACE_NAME
+REPORT_DESCRIPTION = (
+    "Modern 3-page Executive Analytics Report generated via Fabric Notebook (PBIR)."
 )
 
-print(f"Workspace ID:      {ws_id}")
-print(f"Semantic Model ID: {model_id}")
-
 
 # ==============================================================================
-# 2. HELPERY PBIR I FABRIC REST API
+# 2. DETERMINISTIC PBIR HELPERS
 # ==============================================================================
-def uid(prefix: str = "v") -> str:
-    return f"{prefix}_{uuid.uuid4().hex[:12]}"
+def uid(prefix: str, key: str) -> str:
+    digest = hashlib.md5(key.encode("utf-8")).hexdigest()[:12]
+    return f"{prefix}_{digest}"
 
 
 def b64_json(obj: dict) -> str:
@@ -1175,8 +51,8 @@ def b64_json(obj: dict) -> str:
     return base64.b64encode(raw).decode("utf-8")
 
 
-def col_ref(entity: str, prop: str) -> dict:
-    return {
+def col_ref(entity: str, prop: str, display_name: str | None = None) -> dict:
+    proj = {
         "field": {
             "Column": {
                 "Expression": {"SourceRef": {"Entity": entity}},
@@ -1186,10 +62,13 @@ def col_ref(entity: str, prop: str) -> dict:
         "queryRef": f"{entity}.{prop}",
         "nativeQueryRef": prop,
     }
+    if display_name:
+        proj["displayName"] = display_name
+    return proj
 
 
-def meas_ref(entity: str, prop: str) -> dict:
-    return {
+def meas_ref(entity: str, prop: str, display_name: str | None = None) -> dict:
+    proj = {
         "field": {
             "Measure": {
                 "Expression": {"SourceRef": {"Entity": entity}},
@@ -1199,6 +78,9 @@ def meas_ref(entity: str, prop: str) -> dict:
         "queryRef": f"{entity}.{prop}",
         "nativeQueryRef": prop,
     }
+    if display_name:
+        proj["displayName"] = display_name
+    return proj
 
 
 def lit(val: str) -> dict:
@@ -1210,12 +92,17 @@ def solid_color(hex_code: str) -> dict:
 
 
 def make_topn_filter(
-    entity: str, col: str, measure_entity: str, measure_prop: str, top_n: int = 5
+    filter_key: str,
+    entity: str,
+    col: str,
+    measure_entity: str,
+    measure_prop: str,
+    top_n: int = 5,
 ) -> dict:
     return {
         "filters": [
             {
-                "name": uid("flt"),
+                "name": uid("flt", filter_key),
                 "ordinal": 0,
                 "field": {
                     "Column": {
@@ -1251,7 +138,9 @@ def make_topn_filter(
                                                 "Direction": 2,
                                                 "Expression": {
                                                     "Measure": {
-                                                        "Expression": {"SourceRef": {"Source": "m"}},
+                                                        "Expression": {
+                                                            "SourceRef": {"Source": "m"}
+                                                        },
                                                         "Property": measure_prop,
                                                     }
                                                 },
@@ -1299,19 +188,19 @@ def make_visual_shell(
     z: int,
     tab_order: int,
     visual_type: str,
-    query_state: dict = None,
-    sort_def: dict = None,
-    objects: dict = None,
-    vc_objects: dict = None,
-    extra_visual: dict = None,
-    filter_config: dict = None,
+    query_state: dict | None = None,
+    sort_def: dict | None = None,
+    objects: dict | None = None,
+    vc_objects: dict | None = None,
+    extra_visual: dict | None = None,
+    filter_config: dict | None = None,
 ) -> dict:
-    visual_body = {
+    visual_body: dict = {
         "visualType": visual_type,
         "drillFilterOtherVisuals": True,
     }
     if query_state is not None:
-        query_obj = {"queryState": query_state}
+        query_obj: dict = {"queryState": query_state}
         if sort_def is not None:
             query_obj["sortDefinition"] = sort_def
         visual_body["query"] = query_obj
@@ -1322,7 +211,7 @@ def make_visual_shell(
     if extra_visual:
         visual_body.update(extra_visual)
 
-    container = {
+    container: dict = {
         "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
         "name": name,
         "position": {
@@ -1340,7 +229,7 @@ def make_visual_shell(
     return container
 
 
-def title_vc(text: str, subtitle: str = None) -> dict:
+def title_vc(text: str, subtitle: str | None = None) -> dict:
     vc = {
         "title": [
             {
@@ -1365,9 +254,9 @@ def title_vc(text: str, subtitle: str = None) -> dict:
     return vc
 
 
-def make_header_banner(title: str, subtitle: str) -> dict:
+def make_header_banner(page_id: str, title: str, subtitle: str) -> dict:
     return make_visual_shell(
-        name=uid("hdr"),
+        name=uid("hdr", f"{page_id}_hdr"),
         x=0,
         y=0,
         w=1280,
@@ -1427,9 +316,9 @@ def make_header_banner(title: str, subtitle: str) -> dict:
     )
 
 
-def make_page_navigator() -> dict:
+def make_page_navigator(page_id: str) -> dict:
     return make_visual_shell(
-        name=uid("nav"),
+        name=uid("nav", f"{page_id}_nav"),
         x=630,
         y=10,
         w=486,
@@ -1447,9 +336,9 @@ def make_page_navigator() -> dict:
     )
 
 
-def make_reset_button() -> dict:
+def make_reset_button(page_id: str) -> dict:
     return make_visual_shell(
-        name=uid("rst"),
+        name=uid("rst", f"{page_id}_rst"),
         x=1128,
         y=11,
         w=136,
@@ -1476,6 +365,7 @@ def make_reset_button() -> dict:
 
 
 def make_dropdown_slicer(
+    page_id: str,
     x: int,
     y: int,
     w: int,
@@ -1484,9 +374,9 @@ def make_dropdown_slicer(
     entity: str,
     prop: str,
     label: str,
-    sync_group: str = None,
+    sync_group: str | None = None,
 ) -> dict:
-    proj = col_ref(entity, prop)
+    proj = col_ref(entity, prop, display_name=label)
     proj["active"] = True
     extra = {}
     if sync_group:
@@ -1496,7 +386,7 @@ def make_dropdown_slicer(
             "filterChanges": True,
         }
     return make_visual_shell(
-        name=uid("slc"),
+        name=uid("slc", f"{page_id}_{entity}_{prop}_{tab_order}"),
         x=x,
         y=y,
         w=w,
@@ -1534,11 +424,13 @@ def make_dropdown_slicer(
     )
 
 
-def make_kpi_strip(measures: list, y: int = 128, h: int = 92, tab_order: int = 100) -> dict:
-    assert len(measures) <= 5, "Maksymalnie 5 kart KPI mieści się w jednym rzędzie bez zawijania!"
+def make_kpi_strip(
+    page_id: str, measures: list[str], y: int = 120, h: int = 88, tab_order: int = 100
+) -> dict:
+    assert len(measures) <= 5, "Maximum 5 KPI cards fit cleanly in a single row."
     projections = [meas_ref("gold_measures", m) for m in measures]
     return make_visual_shell(
-        name=uid("kpi"),
+        name=uid("kpi", f"{page_id}_kpi"),
         x=16,
         y=y,
         w=1248,
@@ -1568,6 +460,7 @@ def make_kpi_strip(measures: list, y: int = 128, h: int = 92, tab_order: int = 1
 
 
 def make_combo_chart(
+    page_id: str,
     x: int,
     y: int,
     w: int,
@@ -1577,29 +470,57 @@ def make_combo_chart(
     subtitle: str,
     cat_entity: str,
     cat_prop: str,
-    y_measures: list,
-    y2_measures: list,
+    cat_label: str,
+    y_measures: list[str],
+    y2_measures: list[str],
     sort_by_entity: str,
     sort_by_prop: str,
     sort_is_measure: bool = True,
     sort_dir: str = "Descending",
-    top_n: int = None,
-    top_n_measure: str = None,
+    top_n: int | None = None,
+    top_n_measure: str | None = None,
 ) -> dict:
-    cat = col_ref(cat_entity, cat_prop)
+    cat = col_ref(cat_entity, cat_prop, display_name=cat_label)
     cat["active"] = True
     sort_field = (
-        {"Measure": {"Expression": {"SourceRef": {"Entity": sort_by_entity}}, "Property": sort_by_prop}}
+        {
+            "Measure": {
+                "Expression": {"SourceRef": {"Entity": sort_by_entity}},
+                "Property": sort_by_prop,
+            }
+        }
         if sort_is_measure
-        else {"Column": {"Expression": {"SourceRef": {"Entity": sort_by_entity}}, "Property": sort_by_prop}}
+        else {
+            "Column": {
+                "Expression": {"SourceRef": {"Entity": sort_by_entity}},
+                "Property": sort_by_prop,
+            }
+        }
     )
     fc = (
-        make_topn_filter(cat_entity, cat_prop, "gold_measures", top_n_measure or y_measures[0], top_n)
+        make_topn_filter(
+            f"{page_id}_cmb_{cat_prop}",
+            cat_entity,
+            cat_prop,
+            "gold_measures",
+            top_n_measure or y_measures[0],
+            top_n,
+        )
         if top_n
         else None
     )
+    label_entries = [
+        {"properties": {"show": lit("true"), "fontSize": lit("8D")}},
+        *[
+            {
+                "selector": {"metadata": f"gold_measures.{m}"},
+                "properties": {"show": lit("false")},
+            }
+            for m in y2_measures
+        ],
+    ]
     return make_visual_shell(
-        name=uid("cmb"),
+        name=uid("cmb", f"{page_id}_{cat_prop}_{tab_order}"),
         x=x,
         y=y,
         w=w,
@@ -1615,11 +536,13 @@ def make_combo_chart(
         sort_def={"sort": [{"field": sort_field, "direction": sort_dir}]},
         objects={
             "legend": [{"properties": {"show": lit("true"), "position": lit("'Top'")}}],
-            "categoryAxis": [{"properties": {"showAxisTitle": lit("false")}}],
+            "categoryAxis": [
+                {"properties": {"showAxisTitle": lit("false"), "fontSize": lit("8.5D")}}
+            ],
             "valueAxis": [{"properties": {"showAxisTitle": lit("false")}}],
             "y2Axis": [{"properties": {"show": lit("true"), "showAxisTitle": lit("false")}}],
             "lineStyles": [{"properties": {"strokeWidth": lit("3D"), "showMarker": lit("true")}}],
-            "labels": [{"properties": {"show": lit("true")}}],
+            "labels": label_entries,
         },
         vc_objects=title_vc(title, subtitle),
         filter_config=fc,
@@ -1627,6 +550,7 @@ def make_combo_chart(
 
 
 def make_bar_or_col_chart(
+    page_id: str,
     visual_type: str,
     x: int,
     y: int,
@@ -1637,31 +561,52 @@ def make_bar_or_col_chart(
     subtitle: str,
     cat_entity: str,
     cat_prop: str,
-    y_measures: list,
-    sort_by_entity: str = None,
-    sort_by_prop: str = None,
+    cat_label: str,
+    y_measures: list[str],
+    sort_by_entity: str | None = None,
+    sort_by_prop: str | None = None,
     sort_is_measure: bool = True,
     sort_dir: str = "Descending",
-    top_n: int = None,
-    top_n_measure: str = None,
+    top_n: int | None = None,
+    top_n_measure: str | None = None,
 ) -> dict:
-    cat = col_ref(cat_entity, cat_prop)
+    cat = col_ref(cat_entity, cat_prop, display_name=cat_label)
     cat["active"] = True
     sort_def = None
     if sort_by_entity and sort_by_prop:
         sort_field = (
-            {"Measure": {"Expression": {"SourceRef": {"Entity": sort_by_entity}}, "Property": sort_by_prop}}
+            {
+                "Measure": {
+                    "Expression": {"SourceRef": {"Entity": sort_by_entity}},
+                    "Property": sort_by_prop,
+                }
+            }
             if sort_is_measure
-            else {"Column": {"Expression": {"SourceRef": {"Entity": sort_by_entity}}, "Property": sort_by_prop}}
+            else {
+                "Column": {
+                    "Expression": {"SourceRef": {"Entity": sort_by_entity}},
+                    "Property": sort_by_prop,
+                }
+            }
         )
         sort_def = {"sort": [{"field": sort_field, "direction": sort_dir}]}
     fc = (
-        make_topn_filter(cat_entity, cat_prop, "gold_measures", top_n_measure or y_measures[0], top_n)
+        make_topn_filter(
+            f"{page_id}_crt_{cat_prop}",
+            cat_entity,
+            cat_prop,
+            "gold_measures",
+            top_n_measure or y_measures[0],
+            top_n,
+        )
         if top_n
         else None
     )
+    cat_axis_props = {"showAxisTitle": lit("false"), "fontSize": lit("8.5D")}
+    if visual_type == "clusteredBarChart":
+        cat_axis_props["maxMarginFactor"] = lit("42L")
     return make_visual_shell(
-        name=uid("crt"),
+        name=uid("crt", f"{page_id}_{cat_prop}_{tab_order}"),
         x=x,
         y=y,
         w=w,
@@ -1683,9 +628,9 @@ def make_bar_or_col_chart(
                     }
                 }
             ],
-            "categoryAxis": [{"properties": {"showAxisTitle": lit("false")}}],
+            "categoryAxis": [{"properties": cat_axis_props}],
             "valueAxis": [{"properties": {"showAxisTitle": lit("false")}}],
-            "labels": [{"properties": {"show": lit("true")}}],
+            "labels": [{"properties": {"show": lit("true"), "fontSize": lit("8D")}}],
         },
         vc_objects=title_vc(title, subtitle),
         filter_config=fc,
@@ -1693,6 +638,7 @@ def make_bar_or_col_chart(
 
 
 def make_line_chart(
+    page_id: str,
     x: int,
     y: int,
     w: int,
@@ -1702,21 +648,30 @@ def make_line_chart(
     subtitle: str,
     cat_entity: str,
     cat_prop: str,
+    cat_label: str,
     series_entity: str,
     series_prop: str,
+    series_label: str,
     y_measure: str,
-    top_n_series: int = None,
+    top_n_series: int | None = None,
 ) -> dict:
-    cat = col_ref(cat_entity, cat_prop)
+    cat = col_ref(cat_entity, cat_prop, display_name=cat_label)
     cat["active"] = True
-    ser = col_ref(series_entity, series_prop)
+    ser = col_ref(series_entity, series_prop, display_name=series_label)
     fc = (
-        make_topn_filter(series_entity, series_prop, "gold_measures", y_measure, top_n_series)
+        make_topn_filter(
+            f"{page_id}_lin_{series_prop}",
+            series_entity,
+            series_prop,
+            "gold_measures",
+            y_measure,
+            top_n_series,
+        )
         if top_n_series
         else None
     )
     return make_visual_shell(
-        name=uid("lin"),
+        name=uid("lin", f"{page_id}_{cat_prop}_{tab_order}"),
         x=x,
         y=y,
         w=w,
@@ -1732,7 +687,12 @@ def make_line_chart(
         sort_def={
             "sort": [
                 {
-                    "field": {"Column": {"Expression": {"SourceRef": {"Entity": cat_entity}}, "Property": cat_prop}},
+                    "field": {
+                        "Column": {
+                            "Expression": {"SourceRef": {"Entity": cat_entity}},
+                            "Property": cat_prop,
+                        }
+                    },
                     "direction": "Ascending",
                 }
             ]
@@ -1741,7 +701,9 @@ def make_line_chart(
             "legend": [{"properties": {"show": lit("true"), "position": lit("'Top'")}}],
             "categoryAxis": [{"properties": {"showAxisTitle": lit("false")}}],
             "valueAxis": [{"properties": {"showAxisTitle": lit("false")}}],
-            "lineStyles": [{"properties": {"strokeWidth": lit("2.5D"), "showMarker": lit("false")}}],
+            "lineStyles": [
+                {"properties": {"strokeWidth": lit("2.5D"), "showMarker": lit("false")}}
+            ],
         },
         vc_objects=title_vc(title, subtitle),
         filter_config=fc,
@@ -1749,6 +711,7 @@ def make_line_chart(
 
 
 def make_donut_chart(
+    page_id: str,
     x: int,
     y: int,
     w: int,
@@ -1758,18 +721,26 @@ def make_donut_chart(
     subtitle: str,
     cat_entity: str,
     cat_prop: str,
+    cat_label: str,
     y_measure: str,
-    top_n: int = None,
+    top_n: int | None = None,
 ) -> dict:
-    cat = col_ref(cat_entity, cat_prop)
+    cat = col_ref(cat_entity, cat_prop, display_name=cat_label)
     cat["active"] = True
     fc = (
-        make_topn_filter(cat_entity, cat_prop, "gold_measures", y_measure, top_n)
+        make_topn_filter(
+            f"{page_id}_dnt_{cat_prop}",
+            cat_entity,
+            cat_prop,
+            "gold_measures",
+            y_measure,
+            top_n,
+        )
         if top_n
         else None
     )
     return make_visual_shell(
-        name=uid("dnt"),
+        name=uid("dnt", f"{page_id}_{cat_prop}_{tab_order}"),
         x=x,
         y=y,
         w=w,
@@ -1785,15 +756,34 @@ def make_donut_chart(
             "sort": [
                 {
                     "field": {
-                        "Measure": {"Expression": {"SourceRef": {"Entity": "gold_measures"}}, "Property": y_measure}
+                        "Measure": {
+                            "Expression": {"SourceRef": {"Entity": "gold_measures"}},
+                            "Property": y_measure,
+                        }
                     },
                     "direction": "Descending",
                 }
             ]
         },
         objects={
-            "legend": [{"properties": {"show": lit("true"), "position": lit("'Bottom'")}}],
-            "labels": [{"properties": {"show": lit("true"), "labelStyle": lit("'Percent of total'")}}],
+            "legend": [
+                {
+                    "properties": {
+                        "show": lit("true"),
+                        "position": lit("'Right'"),
+                        "fontSize": lit("8.5D"),
+                    }
+                }
+            ],
+            "labels": [
+                {
+                    "properties": {
+                        "show": lit("true"),
+                        "labelStyle": lit("'Percent of total'"),
+                        "fontSize": lit("8.5D"),
+                    }
+                }
+            ],
         },
         vc_objects=title_vc(title, subtitle),
         filter_config=fc,
@@ -1801,6 +791,7 @@ def make_donut_chart(
 
 
 def make_table(
+    page_id: str,
     x: int,
     y: int,
     w: int,
@@ -1808,18 +799,24 @@ def make_table(
     tab_order: int,
     title: str,
     subtitle: str,
-    columns: list,
-    measures: list,
+    columns: list[tuple[str, str, str]],
+    measures: list[str],
     sort_measure: str,
     top_n: int = 5,
 ) -> dict:
-    projections = [col_ref(ent, prop) for ent, prop in columns] + [
+    projections = [col_ref(ent, prop, display_name=label) for ent, prop, label in columns] + [
         meas_ref("gold_measures", m) for m in measures
     ]
-    top_ent, top_col = columns[0]
-    fc = make_topn_filter(top_ent, top_col, "gold_measures", sort_measure, top_n) if top_n else None
+    top_ent, top_col, _ = columns[0]
+    fc = (
+        make_topn_filter(
+            f"{page_id}_tbl_{top_col}", top_ent, top_col, "gold_measures", sort_measure, top_n
+        )
+        if top_n
+        else None
+    )
     return make_visual_shell(
-        name=uid("tbl"),
+        name=uid("tbl", f"{page_id}_{top_col}_{tab_order}"),
         x=x,
         y=y,
         w=w,
@@ -1832,7 +829,10 @@ def make_table(
             "sort": [
                 {
                     "field": {
-                        "Measure": {"Expression": {"SourceRef": {"Entity": "gold_measures"}}, "Property": sort_measure}
+                        "Measure": {
+                            "Expression": {"SourceRef": {"Entity": "gold_measures"}},
+                            "Property": sort_measure,
+                        }
                     },
                     "direction": "Descending",
                 }
@@ -1844,7 +844,7 @@ def make_table(
 
 
 # ==============================================================================
-# 3. NOWOCZESNY MOTYW GRAFICZNY (CUSTOM THEME JSON)
+# 3. EXECUTIVE THEME DEFINITION (CLEAN TYPOGRAPHY, PRECISION & CONTRAST)
 # ==============================================================================
 theme_json = {
     "name": "ContosoExecutiveTheme",
@@ -1873,7 +873,9 @@ theme_json = {
     "visualStyles": {
         "*": {
             "*": {
-                "background": [{"show": True, "color": {"solid": {"color": "#FFFFFF"}}, "transparency": 0}],
+                "background": [
+                    {"show": True, "color": {"solid": {"color": "#FFFFFF"}}, "transparency": 0}
+                ],
                 "border": [{"show": True, "color": {"solid": {"color": "#E2E8F0"}}, "radius": 10}],
                 "dropShadow": [
                     {
@@ -1904,32 +906,73 @@ theme_json = {
                 "categoryAxis": [
                     {
                         "labelColor": {"solid": {"color": "#475569"}},
-                        "fontSize": 9,
+                        "fontSize": 8.5,
                         "gridlineShow": False,
                     }
                 ],
                 "valueAxis": [
                     {
                         "labelColor": {"solid": {"color": "#64748B"}},
-                        "fontSize": 9,
+                        "fontSize": 8.5,
                         "gridlineShow": True,
                         "gridlineColor": {"solid": {"color": "#E2E8F0"}},
                         "gridlineStyle": "dotted",
                     }
                 ],
                 "legend": [{"labelColor": {"solid": {"color": "#475569"}}, "fontSize": 8.5}],
-                "labels": [{"color": {"solid": {"color": "#334155"}}, "fontSize": 8.5}],
+                "labels": [{"color": {"solid": {"color": "#334155"}}, "fontSize": 8}],
             }
         },
         "cardVisual": {
             "*": {
-                "fillCustom": [{"$id": "default", "show": True, "fillColor": {"solid": {"color": "#FFFFFF"}}, "transparency": 0}],
-                "outline": [{"$id": "default", "show": True, "lineColor": {"solid": {"color": "#E2E8F0"}}, "weight": 1}],
-                "accentBar": [{"$id": "default", "show": True, "color": {"solid": {"color": "#2563EB"}}, "width": 4, "position": "Left"}],
-                "value": [{"$id": "default", "fontColor": {"solid": {"color": "#0F172A"}}, "fontSize": 18, "fontFamily": "Segoe UI Semibold"}],
-                "label": [{"$id": "default", "fontColor": {"solid": {"color": "#64748B"}}, "fontSize": 9.5, "fontFamily": "Segoe UI Semibold", "position": "aboveValue"}],
+                "fillCustom": [
+                    {
+                        "$id": "default",
+                        "show": True,
+                        "fillColor": {"solid": {"color": "#FFFFFF"}},
+                        "transparency": 0,
+                    }
+                ],
+                "outline": [
+                    {
+                        "$id": "default",
+                        "show": True,
+                        "lineColor": {"solid": {"color": "#E2E8F0"}},
+                        "weight": 1,
+                    }
+                ],
+                "accentBar": [
+                    {
+                        "$id": "default",
+                        "show": True,
+                        "color": {"solid": {"color": "#2563EB"}},
+                        "width": 4,
+                        "position": "Left",
+                    }
+                ],
+                "value": [
+                    {
+                        "$id": "default",
+                        "fontColor": {"solid": {"color": "#0F172A"}},
+                        "fontSize": 17,
+                        "fontFamily": "Segoe UI Semibold",
+                        "labelDisplayUnits": 0,
+                        "labelPrecision": 2,
+                    }
+                ],
+                "label": [
+                    {
+                        "$id": "default",
+                        "fontColor": {"solid": {"color": "#64748B"}},
+                        "fontSize": 9,
+                        "fontFamily": "Segoe UI Semibold",
+                        "position": "aboveValue",
+                    }
+                ],
                 "padding": [{"$id": "default", "paddingSelection": "Narrow"}],
-                "shapeCustomRectangle": [{"$id": "default", "tileShape": "rectangleRounded", "rectangleRoundedCurve": 8}],
+                "shapeCustomRectangle": [
+                    {"$id": "default", "tileShape": "rectangleRounded", "rectangleRoundedCurve": 8}
+                ],
                 "dropShadow": [
                     {
                         "$id": "default",
@@ -1949,7 +992,7 @@ theme_json = {
                         "gridVertical": False,
                         "gridHorizontal": True,
                         "gridHorizontalColor": {"solid": {"color": "#F1F5F9"}},
-                        "rowPadding": 5,
+                        "rowPadding": 4,
                         "outlineColor": {"solid": {"color": "#E2E8F0"}},
                     }
                 ],
@@ -1958,7 +1001,7 @@ theme_json = {
                         "fontColor": {"solid": {"color": "#FFFFFF"}},
                         "backColor": {"solid": {"color": "#1E293B"}},
                         "fontFamily": "Segoe UI Semibold",
-                        "fontSize": 9,
+                        "fontSize": 8.5,
                     }
                 ],
                 "values": [
@@ -1967,7 +1010,7 @@ theme_json = {
                         "backColorPrimary": {"solid": {"color": "#FFFFFF"}},
                         "fontColorSecondary": {"solid": {"color": "#0F172A"}},
                         "backColorSecondary": {"solid": {"color": "#F8FAFC"}},
-                        "fontSize": 9,
+                        "fontSize": 8.5,
                     }
                 ],
                 "total": [
@@ -1975,6 +1018,7 @@ theme_json = {
                         "fontColor": {"solid": {"color": "#0F172A"}},
                         "backColor": {"solid": {"color": "#EFF6FF"}},
                         "fontFamily": "Segoe UI Semibold",
+                        "fontSize": 8.5,
                     }
                 ],
             }
@@ -1984,17 +1028,49 @@ theme_json = {
                 "background": [{"show": False}],
                 "visualHeader": [{"show": False}],
                 "fill": [
-                    {"$id": "default", "fillColor": {"solid": {"color": "#1E293B"}}, "transparency": 0},
-                    {"$id": "hover", "fillColor": {"solid": {"color": "#334155"}}, "transparency": 0},
-                    {"$id": "selected", "fillColor": {"solid": {"color": "#2563EB"}}, "transparency": 0},
+                    {
+                        "$id": "default",
+                        "fillColor": {"solid": {"color": "#1E293B"}},
+                        "transparency": 0,
+                    },
+                    {
+                        "$id": "hover",
+                        "fillColor": {"solid": {"color": "#334155"}},
+                        "transparency": 0,
+                    },
+                    {
+                        "$id": "selected",
+                        "fillColor": {"solid": {"color": "#2563EB"}},
+                        "transparency": 0,
+                    },
                 ],
                 "text": [
-                    {"$id": "default", "fontColor": {"solid": {"color": "#CBD5E1"}}, "fontSize": 9.5, "fontFamily": "Segoe UI Semibold"},
-                    {"$id": "selected", "fontColor": {"solid": {"color": "#FFFFFF"}}, "fontSize": 9.5, "fontFamily": "Segoe UI Semibold"},
+                    {
+                        "$id": "default",
+                        "fontColor": {"solid": {"color": "#CBD5E1"}},
+                        "fontSize": 9.5,
+                        "fontFamily": "Segoe UI Semibold",
+                    },
+                    {
+                        "$id": "selected",
+                        "fontColor": {"solid": {"color": "#FFFFFF"}},
+                        "fontSize": 9.5,
+                        "fontFamily": "Segoe UI Semibold",
+                    },
                 ],
                 "outline": [
-                    {"$id": "default", "show": True, "lineColor": {"solid": {"color": "#334155"}}, "weight": 1},
-                    {"$id": "selected", "show": True, "lineColor": {"solid": {"color": "#3B82F6"}}, "weight": 1},
+                    {
+                        "$id": "default",
+                        "show": True,
+                        "lineColor": {"solid": {"color": "#334155"}},
+                        "weight": 1,
+                    },
+                    {
+                        "$id": "selected",
+                        "show": True,
+                        "lineColor": {"solid": {"color": "#3B82F6"}},
+                        "weight": 1,
+                    },
                 ],
                 "shape": [{"tileShape": "roundedRectangle", "roundEdge": 6}],
             }
@@ -2003,18 +1079,64 @@ theme_json = {
             "*": {
                 "icon": [{"$id": "default", "show": False}, {"$id": "disabled", "show": False}],
                 "fill": [
-                    {"$id": "default", "show": True, "fillColor": {"solid": {"color": "#2563EB"}}, "transparency": 0},
-                    {"$id": "hover", "show": True, "fillColor": {"solid": {"color": "#1D4ED8"}}, "transparency": 0},
-                    {"$id": "disabled", "show": True, "fillColor": {"solid": {"color": "#1E293B"}}, "transparency": 0},
+                    {
+                        "$id": "default",
+                        "show": True,
+                        "fillColor": {"solid": {"color": "#2563EB"}},
+                        "transparency": 0,
+                    },
+                    {
+                        "$id": "hover",
+                        "show": True,
+                        "fillColor": {"solid": {"color": "#1D4ED8"}},
+                        "transparency": 0,
+                    },
+                    {
+                        "$id": "disabled",
+                        "show": True,
+                        "fillColor": {"solid": {"color": "#1E293B"}},
+                        "transparency": 0,
+                    },
                 ],
                 "text": [
-                    {"$id": "default", "show": True, "text": "Reset Filters", "fontColor": {"solid": {"color": "#FFFFFF"}}, "fontSize": 9.5, "fontFamily": "Segoe UI Semibold"},
-                    {"$id": "hover", "show": True, "text": "Reset Filters", "fontColor": {"solid": {"color": "#FFFFFF"}}, "fontSize": 9.5, "fontFamily": "Segoe UI Semibold"},
-                    {"$id": "disabled", "show": True, "text": "Reset Filters", "fontColor": {"solid": {"color": "#94A3B8"}}, "fontSize": 9.5, "fontFamily": "Segoe UI Semibold"},
+                    {
+                        "$id": "default",
+                        "show": True,
+                        "text": "Reset Filters",
+                        "fontColor": {"solid": {"color": "#FFFFFF"}},
+                        "fontSize": 9.5,
+                        "fontFamily": "Segoe UI Semibold",
+                    },
+                    {
+                        "$id": "hover",
+                        "show": True,
+                        "text": "Reset Filters",
+                        "fontColor": {"solid": {"color": "#FFFFFF"}},
+                        "fontSize": 9.5,
+                        "fontFamily": "Segoe UI Semibold",
+                    },
+                    {
+                        "$id": "disabled",
+                        "show": True,
+                        "text": "Reset Filters",
+                        "fontColor": {"solid": {"color": "#94A3B8"}},
+                        "fontSize": 9.5,
+                        "fontFamily": "Segoe UI Semibold",
+                    },
                 ],
                 "outline": [
-                    {"$id": "default", "show": True, "lineColor": {"solid": {"color": "#3B82F6"}}, "weight": 1},
-                    {"$id": "disabled", "show": True, "lineColor": {"solid": {"color": "#334155"}}, "weight": 1},
+                    {
+                        "$id": "default",
+                        "show": True,
+                        "lineColor": {"solid": {"color": "#3B82F6"}},
+                        "weight": 1,
+                    },
+                    {
+                        "$id": "disabled",
+                        "show": True,
+                        "lineColor": {"solid": {"color": "#334155"}},
+                        "weight": 1,
+                    },
                 ],
                 "shape": [{"tileShape": "roundedRectangle", "roundEdge": 6}],
             }
@@ -2024,7 +1146,7 @@ theme_json = {
 
 
 # ==============================================================================
-# 4. DEFINICJA 3 STRON RAPORTU (BEZ SCROLLBARÓW I NACHODZENIA ELEMENTÓW)
+# 4. 3-PAGE REPORT SPECIFICATION (NO SCROLLBARS, NO OVERLAPS, CLEAN LABELS)
 # ==============================================================================
 p1_id = "pg_exec_overview"
 p2_id = "pg_products_margin"
@@ -2036,58 +1158,148 @@ pages_spec = [
         "displayName": "Executive Overview",
         "visuals": [
             make_header_banner(
+                p1_id,
                 "Executive Overview",
-                "Revenue, profitability, top markets & annual growth trajectory",
+                "Revenue, profitability, top markets & annual growth trajectory (USD-normalized)",
             ),
-            make_page_navigator(),
-            make_reset_button(),
-            make_dropdown_slicer(16, 64, 240, 56, 30, "gold_dim_date", "year", "Year", "sync_year"),
-            make_dropdown_slicer(268, 64, 240, 56, 31, "gold_dim_date", "quarter", "Quarter", "sync_quarter"),
-            make_dropdown_slicer(520, 64, 240, 56, 32, "gold_dim_product", "categoryname", "Category", "sync_cat"),
-            make_dropdown_slicer(772, 64, 240, 56, 33, "gold_dim_store", "countryname", "Store Country", "sync_country"),
-            make_dropdown_slicer(1024, 64, 240, 56, 34, "gold_dim_currency", "currency_code", "Currency", "sync_curr"),
-            make_kpi_strip(["Net Sales", "Gross Sales", "Margin", "Margin %", "Orders"]),
+            make_page_navigator(p1_id),
+            make_reset_button(p1_id),
+            make_dropdown_slicer(
+                p1_id, 16, 62, 240, 52, 30, "gold_dim_date", "year", "Year", "sync_year"
+            ),
+            make_dropdown_slicer(
+                p1_id, 268, 62, 240, 52, 31, "gold_dim_date", "quarter", "Quarter", "sync_quarter"
+            ),
+            make_dropdown_slicer(
+                p1_id,
+                520,
+                62,
+                240,
+                52,
+                32,
+                "gold_dim_product",
+                "categoryname",
+                "Category",
+                "sync_cat",
+            ),
+            make_dropdown_slicer(
+                p1_id,
+                772,
+                62,
+                240,
+                52,
+                33,
+                "gold_dim_store",
+                "countryname",
+                "Store Country",
+                "sync_country",
+            ),
+            make_dropdown_slicer(
+                p1_id,
+                1024,
+                62,
+                240,
+                52,
+                34,
+                "gold_dim_currency",
+                "currency_code",
+                "Currency",
+                "sync_curr",
+            ),
+            make_kpi_strip(
+                p1_id, ["Net Sales", "Gross Sales", "Margin", "Margin %", "Orders"]
+            ),
             make_combo_chart(
-                16, 230, 740, 236, 200,
+                p1_id,
+                16,
+                216,
+                696,
+                230,
+                200,
                 "Annual Net Sales & Margin % Trend",
-                "Yearly revenue scale vs profitability rate (no scrolling)",
-                "gold_dim_date", "year",
-                ["Net Sales"], ["Margin %"],
-                "gold_dim_date", "year", sort_is_measure=False, sort_dir="Ascending",
+                "Yearly revenue scale vs margin rate (2016–2025)",
+                "gold_dim_date",
+                "year",
+                "Year",
+                ["Net Sales"],
+                ["Margin %"],
+                "gold_dim_date",
+                "year",
+                sort_is_measure=False,
+                sort_dir="Ascending",
             ),
             make_bar_or_col_chart(
+                p1_id,
                 "clusteredBarChart",
-                768, 230, 496, 236, 201,
+                724,
+                216,
+                540,
+                230,
+                201,
                 "Top 5 Categories: Net Sales & Margin",
                 "Highest-revenue product categories",
-                "gold_dim_product", "categoryname",
+                "gold_dim_product",
+                "categoryname",
+                "Category",
                 ["Net Sales", "Margin"],
-                "gold_measures", "Net Sales", sort_is_measure=True, sort_dir="Descending",
-                top_n=5, top_n_measure="Net Sales",
+                "gold_measures",
+                "Net Sales",
+                sort_is_measure=True,
+                sort_dir="Descending",
+                top_n=5,
+                top_n_measure="Net Sales",
             ),
             make_bar_or_col_chart(
+                p1_id,
                 "clusteredBarChart",
-                16, 476, 410, 228, 300,
+                16,
+                456,
+                410,
+                250,
+                300,
                 "Top 5 Markets by Net Sales",
                 "Leading store countries & online channel",
-                "gold_dim_store", "countryname",
+                "gold_dim_store",
+                "countryname",
+                "Country",
                 ["Net Sales"],
-                "gold_measures", "Net Sales", sort_is_measure=True, sort_dir="Descending",
-                top_n=5, top_n_measure="Net Sales",
+                "gold_measures",
+                "Net Sales",
+                sort_is_measure=True,
+                sort_dir="Descending",
+                top_n=5,
+                top_n_measure="Net Sales",
             ),
             make_donut_chart(
-                438, 476, 340, 228, 301,
+                p1_id,
+                438,
+                456,
+                340,
+                250,
+                301,
                 "Orders Share by Currency",
                 "Transaction currency distribution",
-                "gold_dim_currency", "currency_code", "Orders",
+                "gold_dim_currency",
+                "currency_code",
+                "Currency",
+                "Orders",
                 top_n=5,
             ),
             make_line_chart(
-                790, 476, 474, 228, 302,
+                p1_id,
+                790,
+                456,
+                474,
+                250,
+                302,
                 "Monthly Seasonality (Top 5 Years)",
                 "Net Sales curve across Jan–Dec",
-                "gold_dim_date", "monthshort",
-                "gold_dim_date", "year",
+                "gold_dim_date",
+                "monthshort",
+                "Month",
+                "gold_dim_date",
+                "year",
+                "Year",
                 "Net Sales",
                 top_n_series=5,
             ),
@@ -2098,50 +1310,126 @@ pages_spec = [
         "displayName": "Products & Margin",
         "visuals": [
             make_header_banner(
-                "Products & Profitability",
+                p2_id,
+                "Products & Margin",
                 "Top brands, subcategory margin efficiency & Top 5 SKU leaderboard",
             ),
-            make_page_navigator(),
-            make_reset_button(),
-            make_dropdown_slicer(16, 64, 240, 56, 30, "gold_dim_date", "year", "Year", "sync_year"),
-            make_dropdown_slicer(268, 64, 240, 56, 31, "gold_dim_product", "categoryname", "Category", "sync_cat"),
-            make_dropdown_slicer(520, 64, 240, 56, 32, "gold_dim_product", "brand", "Brand", "sync_brand"),
-            make_dropdown_slicer(772, 64, 240, 56, 33, "gold_dim_product", "manufacturer", "Manufacturer", None),
-            make_dropdown_slicer(1024, 64, 240, 56, 34, "gold_dim_product", "color", "Color", None),
-            make_kpi_strip(["Gross Sales", "Net Sales", "Total Cost", "Margin", "Margin %"]),
+            make_page_navigator(p2_id),
+            make_reset_button(p2_id),
+            make_dropdown_slicer(
+                p2_id, 16, 62, 240, 52, 30, "gold_dim_date", "year", "Year", "sync_year"
+            ),
+            make_dropdown_slicer(
+                p2_id,
+                268,
+                62,
+                240,
+                52,
+                31,
+                "gold_dim_product",
+                "categoryname",
+                "Category",
+                "sync_cat",
+            ),
+            make_dropdown_slicer(
+                p2_id,
+                520,
+                62,
+                240,
+                52,
+                32,
+                "gold_dim_product",
+                "brand",
+                "Brand",
+                "sync_brand",
+            ),
+            make_dropdown_slicer(
+                p2_id,
+                772,
+                62,
+                240,
+                52,
+                33,
+                "gold_dim_product",
+                "manufacturer",
+                "Manufacturer",
+                None,
+            ),
+            make_dropdown_slicer(
+                p2_id, 1024, 62, 240, 52, 34, "gold_dim_product", "color", "Color", None
+            ),
+            make_kpi_strip(
+                p2_id, ["Gross Sales", "Net Sales", "Total Cost", "Margin", "Margin %"]
+            ),
             make_bar_or_col_chart(
+                p2_id,
                 "clusteredBarChart",
-                16, 230, 618, 236, 200,
+                16,
+                216,
+                618,
+                230,
+                200,
                 "Top 5 Brands by Net Sales & Margin",
                 "Leading brand profitability comparison",
-                "gold_dim_product", "brand",
+                "gold_dim_product",
+                "brand",
+                "Brand",
                 ["Net Sales", "Margin"],
-                "gold_measures", "Net Sales", sort_is_measure=True, sort_dir="Descending",
-                top_n=5, top_n_measure="Net Sales",
+                "gold_measures",
+                "Net Sales",
+                sort_is_measure=True,
+                sort_dir="Descending",
+                top_n=5,
+                top_n_measure="Net Sales",
             ),
             make_combo_chart(
-                646, 230, 618, 236, 201,
+                p2_id,
+                646,
+                216,
+                618,
+                230,
+                201,
                 "Top 8 Subcategories: Net Sales vs Margin %",
                 "High-volume vs high-margin subcategories",
-                "gold_dim_product", "subcategoryname",
-                ["Net Sales"], ["Margin %"],
-                "gold_measures", "Net Sales", sort_is_measure=True, sort_dir="Descending",
-                top_n=8, top_n_measure="Net Sales",
+                "gold_dim_product",
+                "subcategoryname",
+                "Subcategory",
+                ["Net Sales"],
+                ["Margin %"],
+                "gold_measures",
+                "Net Sales",
+                sort_is_measure=True,
+                sort_dir="Descending",
+                top_n=8,
+                top_n_measure="Net Sales",
             ),
             make_donut_chart(
-                16, 476, 410, 228, 300,
+                p2_id,
+                16,
+                456,
+                450,
+                250,
+                300,
                 "Top 5 Categories by Units Sold",
                 "Volume contribution of top categories",
-                "gold_dim_product", "categoryname", "Units Sold",
+                "gold_dim_product",
+                "categoryname",
+                "Category",
+                "Units Sold",
                 top_n=5,
             ),
             make_table(
-                438, 476, 826, 228, 301,
+                p2_id,
+                478,
+                456,
+                786,
+                250,
+                301,
                 "Top 5 Products Leaderboard",
                 "Best-selling SKUs with full margin breakdown",
                 [
-                    ("gold_dim_product", "productname"),
-                    ("gold_dim_product", "categoryname"),
+                    ("gold_dim_product", "productname", "Product"),
+                    ("gold_dim_product", "categoryname", "Category"),
                 ],
                 ["Units Sold", "Net Sales", "Margin", "Margin %"],
                 "Net Sales",
@@ -2154,60 +1442,137 @@ pages_spec = [
         "displayName": "Stores & Customers",
         "visuals": [
             make_header_banner(
+                p3_id,
                 "Stores & Customers",
-                "Top stores, weekly shopping rhythm & Top 5 customer segments",
+                "Top stores, weekly shopping rhythm, delivery speed & Top 5 customers",
             ),
-            make_page_navigator(),
-            make_reset_button(),
-            make_dropdown_slicer(16, 64, 240, 56, 30, "gold_dim_date", "year", "Year", "sync_year"),
-            make_dropdown_slicer(268, 64, 240, 56, 31, "gold_dim_store", "countryname", "Store Country", "sync_country"),
-            make_dropdown_slicer(520, 64, 240, 56, 32, "gold_dim_store", "status", "Store Status", None),
-            make_dropdown_slicer(772, 64, 240, 56, 33, "gold_dim_customer", "continent", "Customer Continent", None),
-            make_dropdown_slicer(1024, 64, 240, 56, 34, "gold_dim_customer", "gender", "Gender", None),
-            make_kpi_strip(["Net Sales", "Orders", "Units Sold", "Margin", "Margin %"]),
+            make_page_navigator(p3_id),
+            make_reset_button(p3_id),
+            make_dropdown_slicer(
+                p3_id, 16, 62, 240, 52, 30, "gold_dim_date", "year", "Year", "sync_year"
+            ),
+            make_dropdown_slicer(
+                p3_id,
+                268,
+                62,
+                240,
+                52,
+                31,
+                "gold_dim_store",
+                "countryname",
+                "Store Country",
+                "sync_country",
+            ),
+            make_dropdown_slicer(
+                p3_id, 520, 62, 240, 52, 32, "gold_dim_store", "status", "Store Status", None
+            ),
+            make_dropdown_slicer(
+                p3_id,
+                772,
+                62,
+                240,
+                52,
+                33,
+                "gold_dim_customer",
+                "continent",
+                "Customer Continent",
+                None,
+            ),
+            make_dropdown_slicer(
+                p3_id, 1024, 62, 240, 52, 34, "gold_dim_customer", "gender", "Gender", None
+            ),
+            make_kpi_strip(
+                p3_id,
+                ["Net Sales", "Orders", "Average Order Value", "Units Sold", "Avg Delivery Days"],
+            ),
             make_bar_or_col_chart(
+                p3_id,
                 "clusteredBarChart",
-                16, 230, 618, 236, 200,
+                16,
+                216,
+                618,
+                230,
+                200,
                 "Top 5 Stores by Net Sales & Margin",
                 "Highest-performing store locations",
-                "gold_dim_store", "description",
+                "gold_dim_store",
+                "description",
+                "Store",
                 ["Net Sales", "Margin"],
-                "gold_measures", "Net Sales", sort_is_measure=True, sort_dir="Descending",
-                top_n=5, top_n_measure="Net Sales",
+                "gold_measures",
+                "Net Sales",
+                sort_is_measure=True,
+                sort_dir="Descending",
+                top_n=5,
+                top_n_measure="Net Sales",
             ),
             make_bar_or_col_chart(
+                p3_id,
                 "clusteredColumnChart",
-                646, 230, 618, 236, 201,
+                646,
+                216,
+                618,
+                230,
+                201,
                 "Net Sales by Day of Week",
                 "Weekly shopping rhythm across all 7 days",
-                "gold_dim_date", "dayofweekshort",
+                "gold_dim_date",
+                "dayofweekshort",
+                "Day",
                 ["Net Sales"],
-                "gold_dim_date", "dayofweekshort", sort_is_measure=False, sort_dir="Ascending",
+                "gold_dim_date",
+                "dayofweekshort",
+                sort_is_measure=False,
+                sort_dir="Ascending",
             ),
             make_bar_or_col_chart(
+                p3_id,
                 "clusteredBarChart",
-                16, 476, 390, 228, 300,
+                16,
+                456,
+                380,
+                250,
+                300,
                 "Top 5 Customer Occupations",
                 "Highest-spending occupation segments",
-                "gold_dim_customer", "occupation",
+                "gold_dim_customer",
+                "occupation",
+                "Occupation",
                 ["Net Sales"],
-                "gold_measures", "Net Sales", sort_is_measure=True, sort_dir="Descending",
-                top_n=5, top_n_measure="Net Sales",
+                "gold_measures",
+                "Net Sales",
+                sort_is_measure=True,
+                sort_dir="Descending",
+                top_n=5,
+                top_n_measure="Net Sales",
             ),
             make_donut_chart(
-                418, 476, 320, 228, 301,
+                p3_id,
+                408,
+                456,
+                336,
+                250,
+                301,
                 "Orders by Customer Continent",
                 "Regional demand distribution",
-                "gold_dim_customer", "continent", "Orders",
+                "gold_dim_customer",
+                "continent",
+                "Continent",
+                "Orders",
                 top_n=5,
             ),
             make_table(
-                750, 476, 514, 228, 302,
+                p3_id,
+                756,
+                456,
+                508,
+                250,
+                302,
                 "Top 5 Customers Leaderboard",
                 "Highest-value customers by Net Sales",
                 [
-                    ("gold_dim_customer", "customer_name"),
-                    ("gold_dim_customer", "countryfull"),
+                    ("gold_dim_customer", "customer_name", "Customer"),
+                    ("gold_dim_customer", "countryfull", "Country"),
                 ],
                 ["Orders", "Net Sales", "Margin %"],
                 "Net Sales",
@@ -2218,13 +1583,9 @@ pages_spec = [
 ]
 
 
-# ==============================================================================
-# 5. ZŁOŻENIE PACZKI PBIR (PARTS)
-# ==============================================================================
-parts = [
-    {
-        "path": ".platform",
-        "payload": b64_json({
+def build_pbir_files(model_id: str) -> dict[str, dict]:
+    files: dict[str, dict] = {
+        ".platform": {
             "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
             "metadata": {
                 "type": "Report",
@@ -2235,48 +1596,38 @@ parts = [
                 "version": "2.0",
                 "logicalId": "00000000-0000-0000-0000-000000000000",
             },
-        }),
-        "payloadType": "InlineBase64",
-    },
-    {
-        "path": "definition.pbir",
-        "payload": b64_json({
+        },
+        "definition.pbir": {
             "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definitionProperties/2.0.0/schema.json",
             "version": "4.0",
             "datasetReference": {
-                "byConnection": {
-                    "connectionString": f"semanticmodelid={model_id}"
-                }
+                "byConnection": {"connectionString": f"semanticmodelid={model_id}"}
             },
-        }),
-        "payloadType": "InlineBase64",
-    },
-    {
-        "path": "definition/version.json",
-        "payload": b64_json({
+        },
+        "definition/version.json": {
             "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/versionMetadata/1.0.0/schema.json",
             "version": "2.0.0",
-        }),
-        "payloadType": "InlineBase64",
-    },
-    {
-        "path": "StaticResources/RegisteredResources/ContosoExecutiveTheme.json",
-        "payload": b64_json(theme_json),
-        "payloadType": "InlineBase64",
-    },
-    {
-        "path": "definition/report.json",
-        "payload": b64_json({
+        },
+        "StaticResources/RegisteredResources/ContosoExecutiveTheme.json": theme_json,
+        "definition/report.json": {
             "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.1.0/schema.json",
             "themeCollection": {
                 "baseTheme": {
                     "name": "CY25SU12",
-                    "reportVersionAtImport": {"visual": "2.5.0", "report": "3.1.0", "page": "2.3.0"},
+                    "reportVersionAtImport": {
+                        "visual": "2.5.0",
+                        "report": "3.1.0",
+                        "page": "2.3.0",
+                    },
                     "type": "SharedResources",
                 },
                 "customTheme": {
                     "name": "ContosoExecutiveTheme.json",
-                    "reportVersionAtImport": {"visual": "2.5.0", "report": "3.1.0", "page": "2.3.0"},
+                    "reportVersionAtImport": {
+                        "visual": "2.5.0",
+                        "report": "3.1.0",
+                        "page": "2.3.0",
+                    },
                     "type": "RegisteredResources",
                 },
             },
@@ -2303,7 +1654,11 @@ parts = [
                     "name": "SharedResources",
                     "type": "SharedResources",
                     "items": [
-                        {"name": "CY25SU12", "path": "BaseThemes/CY25SU12.json", "type": "BaseTheme"}
+                        {
+                            "name": "CY25SU12",
+                            "path": "BaseThemes/CY25SU12.json",
+                            "type": "BaseTheme",
+                        }
                     ],
                 },
                 {
@@ -2318,25 +1673,16 @@ parts = [
                     ],
                 },
             ],
-        }),
-        "payloadType": "InlineBase64",
-    },
-    {
-        "path": "definition/pages/pages.json",
-        "payload": b64_json({
+        },
+        "definition/pages/pages.json": {
             "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
             "pageOrder": [p["id"] for p in pages_spec],
             "activePageName": p1_id,
-        }),
-        "payloadType": "InlineBase64",
-    },
-]
-
-for page in pages_spec:
-    pid = page["id"]
-    parts.append({
-        "path": f"definition/pages/{pid}/page.json",
-        "payload": b64_json({
+        },
+    }
+    for page in pages_spec:
+        pid = page["id"]
+        files[f"definition/pages/{pid}/page.json"] = {
             "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
             "name": pid,
             "displayName": page["displayName"],
@@ -2353,22 +1699,15 @@ for page in pages_spec:
                     }
                 ]
             },
-        }),
-        "payloadType": "InlineBase64",
-    })
-    for vis in page["visuals"]:
-        vid = vis["name"]
-        parts.append({
-            "path": f"definition/pages/{pid}/visuals/{vid}/visual.json",
-            "payload": b64_json(vis),
-            "payloadType": "InlineBase64",
-        })
-
-
+        }
+        for vis in page["visuals"]:
+            vid = vis["name"]
+            files[f"definition/pages/{pid}/visuals/{vid}/visual.json"] = vis
+    return files
 # ==============================================================================
-# 6. WYSŁANIE DO FABRIC (CREATE LUB UPDATE + OBSŁUGA LRO)
+# 5. DEPLOY TO FABRIC (CREATE OR UPDATE + LRO POLLING)
 # ==============================================================================
-def wait_for_lro(resp):
+def wait_for_lro(client: fabric.FabricRestClient, resp):
     if resp.status_code in (200, 201):
         return resp
     if resp.status_code == 202:
@@ -2384,38 +1723,56 @@ def wait_for_lro(resp):
             if state == "Succeeded":
                 return status_resp
             if state in ("Failed", "Cancelled"):
-                print("SZCZEGÓŁY BŁĘDU:", json.dumps(data, ensure_ascii=False))
-                raise RuntimeError(f"Operacja nie powiodła się: {data.get('error')}")
+                print("FAILURE DETAILS:", json.dumps(data, ensure_ascii=False))
+                raise RuntimeError(f"Operation failed: {data.get('error')}")
     raise RuntimeError(f"HTTP {resp.status_code}: {resp.text}")
 
+
+client = fabric.FabricRestClient()
+ws_id = fabric.get_workspace_id()
+model_id = fabric.resolve_item_id(
+    SEMANTIC_MODEL_NAME, type="SemanticModel", workspace=ws_id
+)
+
+print(f"Workspace ID:      {ws_id}")
+print(f"Semantic Model ID: {model_id}")
+
+pbir_files = build_pbir_files(model_id)
+parts = [
+    {"path": path, "payload": b64_json(obj), "payloadType": "InlineBase64"}
+    for path, obj in pbir_files.items()
+]
 
 existing_reports = client.get(f"v1/workspaces/{ws_id}/reports").json().get("value", [])
 existing = next((r for r in existing_reports if r["displayName"] == REPORT_NAME), None)
 
 if existing is None:
-    print(f"Tworzenie nowego raportu '{REPORT_NAME}' ({len(parts)} plików PBIR)...")
+    print(f"Creating report '{REPORT_NAME}' ({len(parts)} PBIR parts)...")
     payload = {
         "displayName": REPORT_NAME,
         "description": REPORT_DESCRIPTION,
         "definition": {"parts": parts},
     }
     resp = client.post(f"v1/workspaces/{ws_id}/reports", json=payload)
-    wait_for_lro(resp)
+    wait_for_lro(client, resp)
     reports_after = client.get(f"v1/workspaces/{ws_id}/reports").json().get("value", [])
     report_id = next(r["id"] for r in reports_after if r["displayName"] == REPORT_NAME)
 else:
     report_id = existing["id"]
-    print(f"Aktualizacja istniejącego raportu '{REPORT_NAME}' (ID: {report_id})...")
-    payload = {"definition": {"parts": parts}}
+    print(f"Updating report '{REPORT_NAME}' (ID: {report_id}, {len(parts)} parts)...")
+    payload = {
+        "definition": {
+            "parts": [p for p in parts if p["path"] != ".platform"]
+        }
+    }
     resp = client.post(
         f"v1/workspaces/{ws_id}/reports/{report_id}/updateDefinition?updateMetadata=True",
         json=payload,
     )
-    wait_for_lro(resp)
+    wait_for_lro(client, resp)
 
 report_url = f"https://app.powerbi.com/groups/{ws_id}/reports/{report_id}"
-print("\nGOTOWE!")
-print(f"Raport '{REPORT_NAME}' został zaktualizowany:\n{report_url}")
+print(f"\nDONE! Report '{REPORT_NAME}' updated:\n{report_url}")
 
 # METADATA ********************
 

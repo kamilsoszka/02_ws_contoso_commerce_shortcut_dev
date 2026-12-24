@@ -221,9 +221,9 @@ table gold_dim_customer
 		dataType: double
 		lineageTag: d52000e6-078d-4543-8bd8-f9f6ac1e6135
 		sourceLineageTag: latitude
+		dataCategory: Latitude
 		summarizeBy: none
 		sourceColumn: latitude
-		dataCategory: Latitude
 
 		annotation SummarizationSetBy = Automatic
 
@@ -233,9 +233,9 @@ table gold_dim_customer
 		dataType: double
 		lineageTag: 18496be2-73fb-4382-8b0e-f12bb8c860c8
 		sourceLineageTag: longitude
+		dataCategory: Longitude
 		summarizeBy: none
 		sourceColumn: longitude
-		dataCategory: Longitude
 
 		annotation SummarizationSetBy = Automatic
 
@@ -258,3 +258,4 @@ table gold_dim_customer
 			entityName: gold_dim_customer
 			schemaName: dbo
 			expressionSource: 'DirectLake - lh_contoso_commerce'
+

@@ -28,3 +28,4 @@ table gold_dim_currency
 			entityName: gold_dim_currency
 			schemaName: dbo
 			expressionSource: 'DirectLake - lh_contoso_commerce'
+

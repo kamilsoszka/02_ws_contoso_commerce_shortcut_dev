@@ -99,7 +99,6 @@ table gold_dim_store
 
 		annotation SummarizationSetBy = Automatic
 
-
 	column status
 		dataType: string
 		lineageTag: 937f3a6b-69fa-41c1-9b2c-23deb79d2809
@@ -126,3 +125,4 @@ table gold_dim_store
 			entityName: gold_dim_store
 			schemaName: dbo
 			expressionSource: 'DirectLake - lh_contoso_commerce'
+

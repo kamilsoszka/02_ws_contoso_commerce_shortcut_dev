@@ -6,3 +6,4 @@ expression 'DirectLake - lh_contoso_commerce' =
 	lineageTag: 80a409f9-c6d4-463f-b0b6-1d0d41da8ca4
 
 	annotation PBI_IncludeFutureArtifacts = False
+

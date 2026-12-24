@@ -234,3 +234,4 @@ table gold_dim_date
 			entityName: gold_dim_date
 			schemaName: dbo
 			expressionSource: 'DirectLake - lh_contoso_commerce'
+

@@ -267,3 +267,4 @@ table gold_fact_sales
 			entityName: gold_fact_sales
 			schemaName: dbo
 			expressionSource: 'DirectLake - lh_contoso_commerce'
+
